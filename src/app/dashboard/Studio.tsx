@@ -42,7 +42,7 @@ export function TemplatePicker(props: { initialDoc: PortfolioDoc; initialVersion
   return (
     <div className="mx-auto w-full max-w-5xl p-4 sm:p-8">
       <PageHeader title="Templates" body="Previews use your own content. Switching keeps every detail." />
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         {TEMPLATE_IDS.map((id) => {
           const active = saved.doc.templateId === id;
           return (

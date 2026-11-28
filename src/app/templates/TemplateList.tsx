@@ -12,7 +12,7 @@ export function TemplateList() {
   const [open, setOpen] = useState<TemplateId | null>(null);
   return (
     <>
-      <div className="mt-10 grid gap-12 md:grid-cols-2">
+      <div className="mt-10 grid grid-cols-1 gap-12 md:grid-cols-2">
         {TEMPLATE_IDS.map((id) => (
           <article key={id} id={id}>
             <ScaledPreview
