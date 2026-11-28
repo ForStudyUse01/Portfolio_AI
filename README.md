@@ -1,0 +1,191 @@
+# YourStory AI
+
+Build a developer portfolio from a resume and GitHub work, then edit it by pointing at any element
+and saying what should change.
+
+- Next.js 16, TypeScript, Tailwind 4, Radix primitives, Framer Motion, React Three Fiber
+- Supabase for authentication, Postgres with Row Level Security, and file storage
+- A GitHub App with read-only access
+- Your own model behind an HTTP endpoint ([contract](docs/MODEL_API.md))
+- Cloudflare Workers through the OpenNext adapter
+
+## What has and has not been verified
+
+| Verified locally | Not yet verified (needs your accounts) |
+| --- | --- |
+| Type check, 68 automated tests, production and Cloudflare builds | Sign up, email links and Google sign-in against a real Supabase project |
+| Migrations and RLS rules on an in-process Postgres (PGlite) with stubbed `auth` and `storage` schemas | The same migrations on hosted Supabase |
+| Public pages and security headers on the local Workers runtime | A deployment to Cloudflare |
+| Editor select, propose, apply and undo in a browser (in-memory backend, development mock) | The signed-in dashboard in a browser |
+| GitHub key signing and PDF reading inside the Workers runtime | A real GitHub App installation |
+| Model client retries, timeouts and validation against fake responses | Your model |
+
+## Local development
+
+Requires Node 22 or newer.
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Without Supabase you can still browse the landing page and templates, and use the editor with
+sample data at <http://localhost:3000/dev/editor> (disabled in production). Private pages redirect to
+`/setup`.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run check` | Type check, tests and production build |
+| `npm run cf:preview` | Run the Cloudflare build locally |
+| `npm run cf:deploy` | Build and deploy |
+| `npm run audit:deps` | Production dependency vulnerabilities |
+
+## Supabase
+
+1. Create a project. Copy the project URL, the anon (publishable) key and the service role key into
+   `.env.local`.
+2. Apply the migrations, in order, either in the SQL editor or with the CLI:
+
+   ```bash
+   npx supabase link --project-ref YOUR_REF
+   npx supabase db push
+   ```
+
+   `0001_schema.sql` creates tables, RLS policies and functions. `0002_storage.sql` creates the
+   private `resumes` bucket and the public `media` bucket.
+3. **Authentication → URL configuration**: set the Site URL to your app origin and allow
+   `https://your-domain/auth/**` (and `http://localhost:3000/auth/**` for development).
+4. **Authentication → Providers → Email**: keep email confirmation on and set the minimum password
+   length to 10.
+5. **Authentication → Email templates**, so links also work when opened on another device:
+   - Confirm signup: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup`
+   - Reset password: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
+6. **Google**: create an OAuth client in Google Cloud with the redirect URI
+   `https://YOUR_REF.supabase.co/auth/v1/callback`, then paste the client ID and secret into
+   Supabase's Google provider.
+7. **Authentication → Rate limits**: review them. The app limits its own sign-in forms, but the anon
+   key is public, so Supabase's limits are what protect its auth endpoints directly. Enable CAPTCHA
+   there if you expect abuse.
+8. Configure custom SMTP before real users sign up. The built-in sender is heavily limited.
+
+## GitHub App
+
+Create it under **Settings → Developer settings → GitHub Apps → New GitHub App**.
+
+| Setting | Value |
+| --- | --- |
+| Callback URL | `https://your-domain/api/github/callback` |
+| Expire user authorization tokens | On |
+| Request user authorization (OAuth) during installation | On |
+| Webhook URL | `https://your-domain/api/github/webhook` |
+| Webhook secret | Same value as `GITHUB_APP_WEBHOOK_SECRET` |
+| Repository permissions | **Contents: Read-only**, **Metadata: Read-only**, nothing else |
+| Organisation and account permissions | None |
+| Where can this app be installed | Any account |
+
+GitHub sends the `installation` and `installation_repositories` events to every app automatically.
+Then generate a private key and set:
+
+```
+GITHUB_APP_ID, GITHUB_APP_SLUG, GITHUB_APP_CLIENT_ID, GITHUB_APP_CLIENT_SECRET,
+GITHUB_APP_PRIVATE_KEY, GITHUB_APP_WEBHOOK_SECRET, APP_STATE_SECRET, SUPABASE_SERVICE_ROLE_KEY
+```
+
+Generate the state secret with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+Use a separate GitHub App for development, with `http://localhost:3000` callback URLs. GitHub cannot
+reach a localhost webhook without a tunnel.
+
+How access works: no GitHub token is stored. The user token from the connect step proves which
+installations and repositories that person can see, and is then discarded. Later reads use
+one-hour installation tokens requested with read-only permissions. Organisation access must be
+re-confirmed every 24 hours. Disconnecting uninstalls the app from personal accounts; organisation
+owners remove organisation installations on GitHub.
+
+Repository ranking weights live in [`src/lib/github/ranking.ts`](src/lib/github/ranking.ts). Change
+them to match what you think a recruiter should see.
+
+## AI model
+
+Set `MODEL_PROVIDER` and `MODEL_API_URL` as described in [docs/MODEL_API.md](docs/MODEL_API.md).
+With `MODEL_PROVIDER=mock`, development uses a rule-based stand-in that is labelled in the interface.
+The mock is refused in production: without a model, AI features say they are unavailable.
+
+## Deploying to Cloudflare Workers
+
+> GitHub Pages cannot host this app: it needs server code.
+
+**Plan:** the compressed Worker is currently about 3.4 MB, above the 3 MB limit of the free plan.
+You need Workers Paid.
+
+1. `npx wrangler login`
+2. Set server secrets:
+
+   ```bash
+   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+   npx wrangler secret put MODEL_PROVIDER
+   npx wrangler secret put MODEL_API_URL
+   npx wrangler secret put MODEL_API_KEY
+   npx wrangler secret put MODEL_MODEL_ID
+   npx wrangler secret put GITHUB_APP_ID
+   npx wrangler secret put GITHUB_APP_SLUG
+   npx wrangler secret put GITHUB_APP_CLIENT_ID
+   npx wrangler secret put GITHUB_APP_CLIENT_SECRET
+   npx wrangler secret put GITHUB_APP_PRIVATE_KEY
+   npx wrangler secret put GITHUB_APP_WEBHOOK_SECRET
+   npx wrangler secret put APP_STATE_SECRET
+   ```
+
+3. `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are
+   inlined **at build time**. Set them in the environment that runs the build (`.env.production.local`
+   on your machine, or build variables in CI).
+4. `npm run cf:deploy`
+
+For automatic deploys, either connect the repository in **Workers → Settings → Builds** (build
+command `npm run cf:build`, deploy command `npx wrangler deploy`, plus the three `NEXT_PUBLIC_*`
+build variables), or use the included GitHub Actions workflow by setting the repository variable
+`DEPLOY_ENABLED=true`, the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and the three
+`NEXT_PUBLIC_*` repository variables. Do not use both.
+
+For a local Workers preview, put server variables in `.dev.vars` (ignored by git).
+
+OpenNext warns that Windows support is limited. The build works here, but prefer Linux CI for
+production deploys. Next.js 16 marks `middleware.ts` as deprecated in favour of `proxy.ts`; the file
+is kept as `middleware` on purpose because it runs on the edge runtime that the adapter supports.
+
+## Security model
+
+- **Row Level Security** on every table. Apart from the template catalogue, anonymous visitors can
+  read only four columns of public rows in `published_portfolios`, which hold a sanitised snapshot.
+  GitHub tables are written only by the server.
+- **Private API routes** check origin (CSRF) and session, validate input, and rate limit costly or
+  sensitive actions before any work.
+- **Pages** send a nonce-based Content Security Policy, HSTS, `nosniff` and frame denial. Sessions
+  are in HTTP-only cookies.
+- **Content** is stored as typed data and rendered by React. There is no raw HTML or CSS input, and
+  links are limited to `http`, `https` and `mailto`.
+- **Uploads** are checked by file signature and size. Resumes go to a private bucket and are deleted
+  once applied. The app never serves them back, so it issues no download URLs. An uploaded resume
+  that is never applied stays until the person removes or replaces it, or deletes their account; add
+  a scheduled cleanup if you want a time limit.
+- **Repository content** is untrusted: credential and environment files are never fetched, known
+  secret formats are redacted, and model output cannot do anything but propose typed changes.
+- **Account deletion** disconnects GitHub, deletes stored files and removes the auth user, which
+  cascades to every row.
+
+Before launch, have someone other than the author review this, and add a retention job for
+`security_events` and `rate_limits`.
+
+## Layout
+
+```
+src/app            pages and API routes
+src/components     portfolio templates, 3D scenes, editor, UI
+src/lib/portfolio  document schema, change engine, history, publishing
+src/lib/ai         model adapter and development mock
+src/lib/github     GitHub App, safety filters, ranking, analysis
+src/lib/resume     text extraction, grounding, applying
+supabase           migrations
+tests              unit, API, protocol, template and RLS tests
+```

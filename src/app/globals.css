@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Cool paper, navy ink, one cobalt for actions and selection.
+ * Highlighter yellow has exactly one meaning: "the AI changed this".
+ */
+@theme {
+  --color-paper: #f3f5f4;
+  --color-surface: #ffffff;
+  --color-sunken: #e9edec;
+  --color-ink: #101b2d;
+  --color-muted: #546074;
+  --color-line: #d4dae0;
+  --color-line-strong: #aab3bf;
+  --color-cobalt: #2b44e0;
+  --color-cobalt-deep: #1d30ab;
+  --color-cobalt-wash: #e8ebfd;
+  --color-highlight: #ffe566;
+  --color-danger: #b3261e;
+  --color-danger-wash: #fbeae9;
+  --color-success: #17673f;
+  --color-success-wash: #e4f2ea;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+
+  --text-hero: clamp(2.75rem, 1.4rem + 5vw, 5.25rem);
+  --text-title: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+
+  --radius-control: 6px;
+  --radius-panel: 12px;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-highlight);
+    color: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Editor selection ───────────────────────────────────────────── */
+[data-select-mode="true"],
+[data-select-mode="true"] * {
+  cursor: crosshair !important;
+}
+/* Outline only the deepest element under the pointer. */
+[data-select-mode="true"] [data-ai-editable]:hover:not(:has([data-ai-editable]:hover)) {
+  outline: 1.5px dashed var(--color-cobalt);
+  outline-offset: 3px;
+}
+[data-ai-changed="true"] {
+  box-shadow: 0 0 0 3px var(--color-highlight);
+}

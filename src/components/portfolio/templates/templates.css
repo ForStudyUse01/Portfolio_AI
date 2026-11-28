@@ -1,0 +1,138 @@
+/* ── A. Obsidian 3D ─────────────────────────────────────────── */
+.t-obsidian { --pf-bg: #101216; --pf-ink: #eceef1; --pf-accent: #c8895a; --pf-on-accent: #14100c;
+  --pf-display: var(--font-fraunces), Georgia, serif; --pf-body: var(--font-manrope), sans-serif;
+  --pf-heading-weight: 360; --pf-h2: 1.9rem; --pf-pad: 4.5rem; --pf-radius: 2px; --pf-measure: 72rem; }
+.t-obsidian .ob-hero-grid { display: grid; gap: 1.5rem; align-items: center; }
+.t-obsidian .ob-hero-text { display: grid; justify-items: start; gap: 1.5rem; }
+.t-obsidian .ob-name { font-size: calc(clamp(2.8rem, 9cqi, 6.5rem) * var(--s, 1) * var(--ss, 1)); letter-spacing: -0.025em; line-height: 0.98; }
+.t-obsidian .ob-sub { font-size: calc(1.25rem * var(--s, 1) * var(--ss, 1)); color: var(--pf-muted); max-width: 34ch; }
+.t-obsidian .pf-scene-metal { height: 18rem; }
+.t-obsidian .ob-section { border-top: 1px solid var(--pf-line); }
+.t-obsidian .ob-split { display: grid; gap: 1.75rem; }
+.t-obsidian .ob-title { color: var(--pf-text, var(--pf-accent)); }
+.t-obsidian .ob-lede p { font-size: calc(1.5rem * var(--s, 1) * var(--ss, 1)); font-family: var(--pf-display); line-height: 1.4; }
+.t-obsidian .ob-plate { padding: 1.5rem; border-radius: var(--pf-radius); background: var(--pf-surface);
+  border: 1px solid var(--pf-line); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09); }
+.t-obsidian .ob-project { display: grid; gap: 0.8rem; align-content: start; transition: border-color 200ms; }
+.t-obsidian .ob-project:hover { border-color: color-mix(in oklab, var(--pf-accent) 60%, transparent); }
+.t-obsidian .ob-project h3 { --pf-h3: 1.7rem; }
+.t-obsidian .ob-row { border-bottom: 1px solid var(--pf-line); padding-bottom: 1.25rem; }
+.t-obsidian .ob-meta { font-size: 0.88rem; color: var(--pf-accent); }
+.t-obsidian .ob-skills .pf-tech li { color: var(--pf-ink); }
+@container pf (min-width: 860px) {
+  .t-obsidian .ob-hero { min-height: 36rem; display: grid; align-content: center; }
+  .t-obsidian .ob-hero-grid { grid-template-columns: 1.15fr 0.85fr; }
+  .t-obsidian .pf-scene-metal { height: 30rem; }
+  .t-obsidian .ob-split { grid-template-columns: 14rem minmax(0, 1fr); gap: 3rem; }
+  .t-obsidian .ob-title { position: sticky; top: 2rem; align-self: start; }
+}
+
+/* ── B. Swiss Editorial ─────────────────────────────────────── */
+.t-swiss { --pf-bg: #fafaf8; --pf-ink: #0f0f0f; --pf-accent: #d12c1f; --pf-on-accent: #ffffff;
+  --pf-display: var(--font-archivo), Helvetica, sans-serif; --pf-body: var(--font-archivo), Helvetica, sans-serif;
+  --pf-heading-weight: 700; --pf-h2: 1.1rem; --pf-h3: 1.25rem; --pf-pad: 3rem; --pf-radius: 0; --pf-measure: 76rem; }
+.t-swiss .sw-hero { padding-top: calc(5rem * var(--pf-density, 1)); }
+.t-swiss .sw-name { font-size: calc(clamp(3.2rem, 13cqi, 10rem) * var(--s, 1) * var(--ss, 1)); letter-spacing: -0.045em; line-height: 0.9; }
+.t-swiss .sw-sub { font-size: calc(clamp(1.3rem, 3cqi, 2rem) * var(--s, 1) * var(--ss, 1)); line-height: 1.25; max-width: 28ch; margin-top: 1.5rem; }
+.t-swiss .sw-hero-foot { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: end; margin-top: 3rem; }
+.t-swiss .sw-section > .pf-wrap { border-top: 3px solid var(--pf-ink); padding-top: 1rem; }
+.t-swiss .sw-grid { display: grid; gap: 1.5rem; }
+.t-swiss .sw-grid > h2 { color: var(--pf-text, var(--pf-accent)); }
+.t-swiss .sw-stack { gap: 0; }
+.t-swiss .sw-row, .t-swiss .sw-project { display: grid; gap: 0.5rem 1.5rem; padding-block: 1.25rem; border-top: 1px solid var(--pf-line); }
+.t-swiss .sw-stack > :first-child { border-top: 0; padding-top: 0; }
+.t-swiss .sw-aside { font-weight: 600; }
+.t-swiss .sw-line { border-top: 1px solid var(--pf-line); padding-block: 1rem; }
+.t-swiss .sw-lede p { font-size: calc(1.75rem * var(--s, 1) * var(--ss, 1)); line-height: 1.3; letter-spacing: -0.015em; }
+.t-swiss .sw-project h3 { --pf-h3: 1.6rem; letter-spacing: -0.02em; }
+.t-swiss .sw-project .pf-tech { margin-block: 0.75rem; }
+.t-swiss .sw-contact { flex-direction: column; }
+.t-swiss .sw-contact li { font-size: 1.6rem; font-weight: 600; }
+@container pf (min-width: 760px) {
+  .t-swiss .sw-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .t-swiss .sw-grid > h2 { grid-column: 1 / 4; }
+  .t-swiss .sw-content { grid-column: 4 / 13; }
+  .t-swiss .sw-row { grid-template-columns: 11rem minmax(0, 1fr); }
+  .t-swiss .sw-project { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .t-swiss [data-columns="2"] .sw-project, .t-swiss [data-columns="3"] .sw-project { grid-template-columns: 1fr; }
+}
+
+/* ── C. Neo Brutalist ───────────────────────────────────────── */
+.t-brutalist { --pf-bg: #ffffff; --pf-ink: #0d0d0d; --pf-accent: #ff4f2e; --pf-on-accent: #0d0d0d;
+  --pf-display: var(--font-space), sans-serif; --pf-body: var(--font-space), sans-serif;
+  --pf-heading-weight: 700; --pf-h2: 2.6rem; --pf-h3: 1.4rem; --pf-pad: 3.5rem; --pf-radius: 0; --pf-measure: 74rem; }
+.t-brutalist .br-box { border: 3px solid var(--pf-ink); box-shadow: 7px 7px 0 var(--pf-ink); padding: 1.25rem; background: var(--pf-bg); color: var(--pf-ink); }
+.t-brutalist .br-hero { background: #ffd51f; color: #0d0d0d; --pf-ink: #0d0d0d; --pf-bg: #ffd51f; border-bottom: 3px solid #0d0d0d; }
+.t-brutalist .br-name { font-size: calc(clamp(3rem, 14cqi, 11rem) * var(--s, 1) * var(--ss, 1)); text-transform: uppercase; line-height: 0.86; letter-spacing: -0.04em; }
+.t-brutalist .br-sub { display: inline-block; margin-top: 2rem; font-size: calc(1.35rem * var(--s, 1) * var(--ss, 1)); max-width: 36ch; --pf-bg: #ffffff; background: #fff; }
+.t-brutalist .br-hero-foot { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-top: 2.5rem; }
+.t-brutalist .pf-button { border: 3px solid #0d0d0d; box-shadow: 5px 5px 0 #0d0d0d; }
+.t-brutalist .pf-avatar { border: 3px solid #0d0d0d; }
+.t-brutalist .br-section { border-bottom: 3px solid var(--pf-ink); }
+.t-brutalist .br-tone-projects { --pf-bg: #3457f5; --pf-ink: #0d0d0d; background: #3457f5; }
+.t-brutalist .br-tone-projects > .pf-wrap > h2 { color: var(--pf-text, #ffffff); }
+.t-brutalist .br-tone-projects .br-box { --pf-bg: #ffffff; }
+.t-brutalist .br-tone-skills { --pf-bg: #ff4f2e; background: #ff4f2e; color: #0d0d0d; --pf-ink: #0d0d0d; }
+.t-brutalist .br-tone-contact { --pf-bg: #0d0d0d; --pf-ink: #ffffff; background: #0d0d0d; color: #fff; }
+.t-brutalist .br-title { margin-bottom: 2rem; text-transform: uppercase; }
+.t-brutalist .br-lede p { font-size: calc(2rem * var(--s, 1) * var(--ss, 1)); line-height: 1.2; font-weight: 500; }
+.t-brutalist .br-chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+.t-brutalist .br-chips li { border: 3px solid #0d0d0d; background: #fff; padding: 0.2rem 0.7rem; font-weight: 600; }
+.t-brutalist .br-project { display: grid; gap: 0.9rem; align-content: start; }
+.t-brutalist .br-project .pf-tech li { color: var(--pf-ink); font-weight: 700; }
+.t-brutalist .br-when { font-weight: 700; }
+.t-brutalist .br-contact li { font-size: 2rem; font-weight: 700; }
+@container pf (min-width: 800px) {
+  .t-brutalist .br-projects { grid-template-columns: 1.4fr 1fr; gap: 2rem; }
+  .t-brutalist .br-projects > :nth-child(4n + 2), .t-brutalist .br-projects > :nth-child(4n + 3) { translate: 0 1.5rem; }
+  .t-brutalist [data-columns="1"] .br-projects { grid-template-columns: 1fr; }
+  .t-brutalist [data-columns="3"] .br-projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ── D. Creative Developer ──────────────────────────────────── */
+.t-creative { --pf-bg: #062a2e; --pf-ink: #effaf6; --pf-accent: #ff7a59; --pf-on-accent: #23100a;
+  --pf-display: var(--font-syne), sans-serif; --pf-body: var(--font-manrope), sans-serif;
+  --pf-heading-weight: 700; --pf-h2: 2.4rem; --pf-h3: 1.5rem; --pf-pad: 5rem; --pf-radius: 999px; --pf-measure: 70rem; }
+.t-creative .cr-hero { min-height: 38rem; display: grid; align-content: end; isolation: isolate; overflow: hidden; }
+.t-creative .pf-scene-field { position: absolute; inset: 0; z-index: -1; }
+.t-creative .cr-hero-text { display: grid; justify-items: start; gap: 1.25rem; pointer-events: none; }
+.t-creative .cr-hero-text > * { pointer-events: auto; }
+.t-creative .cr-name { font-size: calc(clamp(2.8rem, 11cqi, 8rem) * var(--s, 1) * var(--ss, 1)); line-height: 0.95; text-shadow: 0 4px 30px var(--pf-bg); }
+.t-creative .cr-sub { font-size: calc(1.3rem * var(--s, 1) * var(--ss, 1)); max-width: 36ch; text-shadow: 0 2px 16px var(--pf-bg); }
+.t-creative .pf-avatar { border-radius: 50%; }
+.t-creative .cr-body { margin-top: 2rem; }
+.t-creative .cr-lede p, .t-creative .cr-about p:first-child { font-size: calc(1.6rem * var(--s, 1) * var(--ss, 1)); line-height: 1.45; }
+.t-creative .cr-rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; }
+.t-creative [data-columns] .cr-rail { display: grid; overflow: visible; }
+.t-creative .cr-panel { flex: 0 0 min(88%, 30rem); scroll-snap-align: start; background: var(--pf-surface); border-radius: 28px; padding: 2rem; display: grid; gap: 1rem; align-content: start; min-height: 20rem; }
+.t-creative .cr-panel:nth-child(odd) { background: color-mix(in oklab, var(--pf-accent) 18%, var(--pf-bg)); }
+.t-creative .cr-flow ul { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+.t-creative .cr-flow li, .t-creative .cr-chip { border: 1px solid var(--pf-line); border-radius: 999px; padding: 0.4rem 1rem; }
+.t-creative .cr-line { border-left: 2px solid var(--pf-accent); padding-left: 1.75rem; }
+.t-creative .cr-node { position: relative; }
+.t-creative .cr-node::before { content: ""; position: absolute; left: calc(-1.75rem - 7px); top: 0.4rem; width: 12px; height: 12px; border-radius: 50%; background: var(--pf-accent); }
+.t-creative .cr-when { color: var(--pf-accent); font-weight: 600; }
+.t-creative .cr-contact li { font-size: 1.5rem; font-family: var(--pf-display); }
+
+/* ── E. Minimal Professional ────────────────────────────────── */
+.t-minimal { --pf-bg: #ffffff; --pf-ink: #1c2530; --pf-accent: #1d6b52; --pf-on-accent: #ffffff;
+  --pf-display: var(--font-newsreader), Georgia, serif; --pf-body: var(--font-plex), sans-serif;
+  --pf-heading-weight: 500; --pf-h2: 1.75rem; --pf-h3: 1.2rem; --pf-pad: 2.25rem; --pf-radius: 6px; --pf-measure: 47rem; }
+.t-minimal .mn-hero { padding-top: calc(4.5rem * var(--pf-density, 1)); }
+.t-minimal .mn-hero .pf-avatar { width: 6rem; height: 6rem; border-radius: 50%; margin-bottom: 1.5rem; }
+.t-minimal .mn-name { font-size: calc(clamp(2.4rem, 7cqi, 3.6rem) * var(--s, 1) * var(--ss, 1)); }
+.t-minimal .mn-sub { font-size: calc(1.25rem * var(--s, 1) * var(--ss, 1)); margin-block: 0.75rem; max-width: 48ch; }
+.t-minimal .mn-actions { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; margin-top: 1.5rem; }
+.t-minimal .mn-section h2 { margin-bottom: 1.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--pf-line); }
+.t-minimal .mn-lede p { font-size: calc(1.2rem * var(--s, 1) * var(--ss, 1)); }
+.t-minimal .mn-skills { gap: 0.75rem; margin: 0; }
+.t-minimal .mn-skill dt { font-weight: 600; }
+.t-minimal .mn-skill dd { margin: 0; color: var(--pf-muted); }
+.t-minimal .mn-project { display: grid; gap: 0.5rem; align-content: start; }
+.t-minimal .mn-project h3 { color: var(--pf-text, var(--pf-accent)); }
+.t-minimal .mn-entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; align-items: baseline; }
+.t-minimal .mn-bullets { list-style: disc; padding-left: 1.1rem; margin-top: 0.4rem; }
+@container pf (min-width: 640px) {
+  .t-minimal .mn-skill { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; }
+  .t-minimal [data-columns="2"] .mn-skill, .t-minimal [data-columns="3"] .mn-skill { grid-template-columns: 1fr; gap: 0; }
+}

@@ -1,0 +1,98 @@
+/* Shared rules for every template. Templates only set tokens and layout. */
+.pf {
+  --pf-surface: color-mix(in oklab, var(--pf-ink) 5%, var(--pf-bg));
+  --pf-muted: color-mix(in oklab, var(--pf-ink) 68%, var(--pf-bg));
+  --pf-line: color-mix(in oklab, var(--pf-ink) 18%, var(--pf-bg));
+  container: pf / inline-size;
+  background: var(--pf-bg);
+  color: var(--pf-ink);
+  font-family: var(--pf-body);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  min-height: 100%;
+}
+.pf [data-filled="true"] {
+  --pf-surface: color-mix(in oklab, var(--pf-ink) 6%, var(--pf-bg));
+  --pf-muted: color-mix(in oklab, var(--pf-ink) 72%, var(--pf-bg));
+  --pf-line: color-mix(in oklab, var(--pf-ink) 20%, var(--pf-bg));
+}
+.pf [data-el] { --s: 1; }
+.pf h1, .pf h2, .pf h3 { font-family: var(--pf-display); font-weight: var(--w, var(--pf-heading-weight, 600)); margin: 0; line-height: 1.08; }
+.pf p { margin: 0; }
+.pf p + p { margin-top: 0.9em; }
+.pf ul { list-style: none; margin: 0; padding: 0; }
+.pf a { color: inherit; text-underline-offset: 0.2em; }
+.pf a:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 3px; }
+
+.pf-wrap { width: min(100% - 2rem, var(--pf-measure, 68rem)); margin-inline: auto; }
+@container pf (min-width: 640px) { .pf-wrap { width: min(100% - 4rem, var(--pf-measure, 68rem)); } }
+
+.pf h2 { font-size: calc(var(--pf-h2, 2rem) * var(--s, 1) * var(--ss, 1)); }
+.pf h3 { font-size: calc(var(--pf-h3, 1.25rem) * var(--s, 1) * var(--ss, 1)); }
+.pf p, .pf li { font-size: calc(1rem * var(--s, 1) * var(--ss, 1)); }
+.pf li { --s: 1; }
+
+.pf-section { position: relative; padding-block: calc(var(--pf-pad, 4rem) * var(--pf-density, 1)); }
+.pf-section[data-pad="compact"], .pf [data-pad="compact"].pf-card { padding-block: 1.5rem; }
+.pf-section[data-pad="roomy"] { padding-block: calc(var(--pf-pad, 4rem) * 1.8); }
+.pf [data-width="narrow"] > .pf-wrap { max-width: 42rem; }
+.pf [data-width="wide"] > .pf-wrap { max-width: 82rem; }
+.pf [data-width="narrow"]:not(.pf-section) { max-width: 36ch; }
+.pf [data-align="center"] .pf-tech, .pf [data-align="center"] .pf-links, .pf [data-align="center"] .pf-project-links { justify-content: center; }
+.pf [data-align="center"]:not(.pf-section) { margin-inline: auto; }
+.pf [data-corners="square"] { border-radius: 0; }
+.pf [data-corners="soft"] { border-radius: 10px; }
+.pf [data-corners="round"] { border-radius: 26px; }
+.pf [data-variant="minimal"] { background: transparent; border-color: transparent; box-shadow: none; padding-inline: 0; }
+.pf [data-variant="outlined"] { border: 1px solid var(--pf-line); box-shadow: none; padding: 1.25rem; }
+.pf [data-variant="raised"] { box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.45); background: var(--pf-surface); padding: 1.25rem; }
+.pf [data-variant="filled"] { background: var(--pf-surface); border-color: transparent; padding: 1.25rem; }
+.pf [data-filled="true"]:not(.pf-section) { padding: 1.25rem; }
+
+/* Column control applies to the section's item grid. */
+.pf-grid { display: grid; gap: calc(1.5rem * var(--pf-density, 1)); grid-template-columns: minmax(0, 1fr); }
+@container pf (min-width: 640px) {
+  .pf [data-columns="2"] .pf-grid, .pf [data-columns="2"].pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf [data-columns="3"] .pf-grid, .pf [data-columns="3"].pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf [data-columns="2"] .pf-prose, .pf [data-columns="2"].pf-prose { columns: 2; column-gap: 2.5rem; }
+}
+@container pf (min-width: 900px) {
+  .pf [data-columns="3"] .pf-grid, .pf [data-columns="3"].pf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pf [data-columns="3"] .pf-prose, .pf [data-columns="3"].pf-prose { columns: 3; }
+}
+.pf [data-columns="1"] .pf-grid, .pf [data-columns="1"].pf-grid { grid-template-columns: minmax(0, 1fr); }
+.pf-prose { max-width: 68ch; }
+.pf [data-columns] .pf-prose, .pf [data-columns].pf-prose { max-width: none; }
+
+.pf-tech, .pf-links, .pf-project-links { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; }
+.pf-tech li { font-size: 0.85rem; color: var(--pf-muted); }
+.pf-project-links a { font-weight: 600; font-size: 0.92rem; }
+.pf-button { display: inline-block; background: var(--pf-accent); color: var(--pf-on-accent); padding: 0.75rem 1.35rem; text-decoration: none; font-weight: 600; font-size: calc(0.95rem * var(--s, 1) * var(--ss, 1)); border-radius: var(--pf-radius, 4px); }
+.pf .pf-button { color: var(--pf-text, var(--pf-on-accent)); }
+.pf-muted { color: var(--pf-muted); }
+.pf-placeholder { color: var(--pf-muted); font-style: italic; border: 1px dashed var(--pf-line); padding: 0.75rem 1rem; }
+.pf-card img.pf-shot { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; margin-bottom: 1rem; border-radius: inherit; }
+.pf-avatar { width: 8rem; height: 8rem; flex-shrink: 0; overflow: hidden; display: grid; place-items: center; background: var(--pf-surface); border-radius: var(--pf-radius, 4px); }
+.pf-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pf-avatar span { font-family: var(--pf-display); font-size: 2.75rem; color: var(--pf-muted); }
+.pf-scene { pointer-events: auto; }
+.pf-scene canvas { touch-action: pan-y; }
+.pf-footer { padding-block: 2rem; font-size: 0.85rem; color: var(--pf-muted); border-top: 1px solid var(--pf-line); }
+
+/* Backdrops */
+.pf[data-backdrop="grid"] { background-image: linear-gradient(var(--pf-line) 1px, transparent 1px), linear-gradient(90deg, var(--pf-line) 1px, transparent 1px); background-size: 48px 48px; }
+.pf[data-backdrop="grain"] { background-image: radial-gradient(var(--pf-line) 0.7px, transparent 0.7px); background-size: 6px 6px; }
+
+/* Motion. `motion: none` on the theme switches everything off. */
+@keyframes pf-fade { from { opacity: 0; } }
+@keyframes pf-rise { from { opacity: 0; translate: 0 18px; } }
+.pf [data-anim="fade"] { animation: pf-fade 700ms ease both; }
+.pf [data-anim="rise"] { animation: pf-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pf [data-anim="lift"] { transition: translate 220ms ease; }
+.pf [data-anim="lift"]:hover { translate: 0 -4px; }
+.pf[data-motion="lively"] .pf-card { transition: translate 220ms ease; }
+.pf[data-motion="lively"] .pf-card:hover { translate: 0 -5px; }
+@supports (animation-timeline: view()) {
+  .pf[data-motion="lively"] .pf-section h2 { animation: pf-rise both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+}
+.pf[data-motion="none"] * { animation: none !important; transition: none !important; }

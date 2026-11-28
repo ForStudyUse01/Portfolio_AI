@@ -1,0 +1,22 @@
+node_modules/
+.next/
+.open-next/
+.wrangler/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets never belong in git
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+
+# Model weights are stored outside git (see README: "Model artifacts")
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.bin
+models/
