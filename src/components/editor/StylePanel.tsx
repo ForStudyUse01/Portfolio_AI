@@ -80,7 +80,7 @@ export function ThemeControls({ doc, commit }: { doc: PortfolioDoc; commit: Comm
         </Select>
       </Field>
       <Switch
-        label="3D scene (Obsidian and Creative)"
+        label="Live 3D (Interactive 3D template)"
         checked={theme.scene3d}
         onChange={(scene3d) => set({ scene3d }, "Toggled 3D scene")}
       />

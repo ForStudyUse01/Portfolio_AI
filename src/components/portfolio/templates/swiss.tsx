@@ -1,14 +1,17 @@
+import type { ReactNode } from "react";
 import type { Section } from "@/lib/portfolio/schema";
+import { Reveal } from "@/components/visual/animations/Reveal";
 import {
-  Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
+  animated, Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
   visibleSections, type TemplateProps,
 } from "../shared";
 
-/** B: twelve-column grid. Labels hang on the left, content aligns to one edge. */
+/** Premium Editorial: a large serif masthead, an asymmetric grid and space. No decoration. */
 export function Swiss({ ctx }: TemplateProps) {
   const { doc } = ctx;
+  const move = animated(ctx);
 
-  const row = (id: string, key: string, aside: string, children: React.ReactNode) => (
+  const row = (id: string, key: string, aside: string, children: ReactNode) => (
     <div key={key} {...el(ctx, id, "pf-card sw-row")}>
       <p className="sw-aside">{aside}</p>
       <div>{children}</div>
@@ -25,7 +28,7 @@ export function Swiss({ ctx }: TemplateProps) {
         );
       case "about":
         return (
-          <div {...el(ctx, "about.body", "pf-prose")}>
+          <div {...el(ctx, "about.body", "pf-prose sw-about")}>
             <Paragraphs ctx={ctx} text={doc.profile.about} placeholder="Tell visitors about yourself." />
           </div>
         );
@@ -37,17 +40,19 @@ export function Swiss({ ctx }: TemplateProps) {
         );
       case "projects":
         return (
-          <div className="pf-grid sw-stack">
+          <div className="pf-grid sw-projects">
             {doc.projects.filter((p) => p.visible).map((p) => (
-              <article key={p.id} {...el(ctx, `project.${p.id}`, "pf-card sw-project")}>
-                <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
-                <div>
+              <Reveal key={p.id} on={move}>
+                <article {...el(ctx, `project.${p.id}`, `pf-card sw-project${p.imageUrl ? " has-image" : ""}`)}>
                   {p.imageUrl && <img className="pf-shot" src={p.imageUrl} alt="" />}
-                  <p {...el(ctx, `project.${p.id}.description`)}>{p.description}</p>
-                  <Tech items={p.tech} />
-                  <ProjectLinks url={p.url} repoUrl={p.repoUrl} />
-                </div>
-              </article>
+                  <div className="sw-project-text">
+                    <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
+                    <p {...el(ctx, `project.${p.id}.description`)}>{p.description}</p>
+                    <Tech items={p.tech} />
+                    <ProjectLinks url={p.url} repoUrl={p.repoUrl} />
+                  </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         );
@@ -111,17 +116,23 @@ export function Swiss({ ctx }: TemplateProps) {
     }
   };
 
+  const portrait = !!doc.profile.avatarUrl || ctx.editable;
+
   return (
     <>
       {visibleSections(ctx).map((s) =>
         s.type === "hero" ? (
           <header key={s.id} {...el(ctx, s.id, "pf-section sw-hero")}>
             <div className="pf-wrap">
-              <HeroText ctx={ctx} nameClass="sw-name" subClass="sw-sub" />
-              <div className="sw-hero-foot">
-                <Avatar ctx={ctx} />
-                {doc.profile.location && <p>{doc.profile.location}</p>}
+              <div className="sw-mast">
+                <p>{doc.profile.location}</p>
                 <HeroButton ctx={ctx} />
+              </div>
+              <div className={`sw-spread${portrait ? " has-portrait" : ""}`}>
+                <Avatar ctx={ctx} className="sw-portrait" />
+                <div className="sw-titles">
+                  <HeroText ctx={ctx} nameClass="sw-name" subClass="sw-sub" />
+                </div>
               </div>
             </div>
           </header>

@@ -10,11 +10,11 @@ import "./base.css";
 import "./templates/templates.css";
 
 export const TEMPLATES: Record<TemplateId, { name: string; description: string; render: (p: TemplateProps) => React.ReactNode }> = {
-  obsidian: { name: "Obsidian 3D", description: "Dark and metallic, with one quietly lit 3D object.", render: Obsidian },
-  swiss: { name: "Swiss Editorial", description: "A strict grid, large type and plenty of space.", render: Swiss },
-  brutalist: { name: "Neo Brutalist", description: "Colour slabs, hard edges, loud headings.", render: Brutalist },
-  creative: { name: "Creative Developer", description: "An interactive scene and swipeable project panels.", render: Creative },
-  minimal: { name: "Minimal Professional", description: "One calm column that recruiters can scan fast.", render: Minimal },
+  swiss: { name: "Premium Editorial", description: "A large serif masthead, an asymmetric grid and plenty of space.", render: Swiss },
+  obsidian: { name: "Interactive 3D", description: "Navy, with one studio-lit 3D object beside your name.", render: Obsidian },
+  minimal: { name: "Modern Minimal", description: "Clear hierarchy and tidy project cards that recruiters scan fast.", render: Minimal },
+  creative: { name: "Creative Showcase", description: "Very large type and projects that stack as you scroll.", render: Creative },
+  brutalist: { name: "Dark Technical", description: "Navy, monospace headings and a short shell session of your work.", render: Brutalist },
 };
 
 const NONE: ReadonlySet<string> = new Set();

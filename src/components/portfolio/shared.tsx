@@ -41,6 +41,11 @@ export function Paragraphs({ text, placeholder, ctx }: { text: string; placehold
   );
 }
 
+/** Entrance and ambient motion run only for visitors, and only if the theme allows it. */
+export function animated(ctx: RenderContext): boolean {
+  return !ctx.editable && ctx.doc.theme.motion !== "none";
+}
+
 export function dates(start: string, end: string): string {
   return [start, end].filter(Boolean).join(" – ");
 }

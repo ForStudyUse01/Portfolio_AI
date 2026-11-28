@@ -1,5 +1,4 @@
 import {
-  Archivo,
   Bricolage_Grotesque,
   Fraunces,
   IBM_Plex_Sans,
@@ -14,7 +13,6 @@ import {
 // Fonts are self-hosted at build time. Only the ones a page uses are downloaded.
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
-const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", preload: false, axes: ["wdth"] });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", preload: false });
 const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", preload: false });
 const space = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", preload: false });
@@ -26,7 +24,6 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 export const fontVariables = [
   bricolage,
   instrument,
-  archivo,
   fraunces,
   newsreader,
   space,

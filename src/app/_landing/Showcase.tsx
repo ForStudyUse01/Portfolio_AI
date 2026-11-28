@@ -18,16 +18,16 @@ const DEMOS: { instruction: string; target: string; label: string; ops: ChangeOp
     ops: [{ op: "set_style", target: "hero.heading", style: { fontScale: 0.7, font: "serif", weight: 400, italic: true } }],
   },
   {
-    instruction: "Give projects a warm background",
+    instruction: "Put projects on a navy background",
     target: "projects",
     label: "Projects section",
-    ops: [{ op: "set_style", target: "projects", style: { background: "#f1e7da" } }],
+    ops: [{ op: "set_style", target: "projects", style: { background: "#0e1a30" } }],
   },
   {
     instruction: "Make this card stand out",
     target: "project.ledger",
     label: "Project card: Ledgerline",
-    ops: [{ op: "set_style", target: "project.ledger", style: { background: "#1f2d4d", corners: "round" } }],
+    ops: [{ op: "set_style", target: "project.ledger", style: { background: "#2b44e0", corners: "round" } }],
   },
 ];
 
@@ -101,7 +101,7 @@ export function HeroDemo() {
 }
 
 export function TemplateGallery() {
-  const [selected, setSelected] = useState<TemplateId>("obsidian");
+  const [selected, setSelected] = useState<TemplateId>("swiss");
   return (
     <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <div className="flex flex-col" role="tablist" aria-label="Templates" aria-orientation="vertical">

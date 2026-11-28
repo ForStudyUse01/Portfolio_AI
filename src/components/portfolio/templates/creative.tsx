@@ -1,13 +1,29 @@
-import { LazyScene } from "../scene/LazyScene";
+import type { CSSProperties } from "react";
 import type { Section } from "@/lib/portfolio/schema";
+import { Marquee } from "@/components/visual/animations/marquee";
+import { Reveal } from "@/components/visual/animations/Reveal";
+import { Lens } from "@/components/visual/interactions/lens";
 import {
-  Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
+  animated, Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
   visibleSections, type TemplateProps,
 } from "../shared";
 
-/** D: the scene is the hero's stage; projects are full panels you swipe through. */
+/** Creative Showcase: very large type, a moving index of the stack, projects that stack as you scroll. */
 export function Creative({ ctx }: TemplateProps) {
   const { doc } = ctx;
+  const move = animated(ctx);
+  const sections = visibleSections(ctx);
+  // The strip repeats real skills. It follows the skills section: hide that and the strip goes too.
+  const stack = sections.some((s) => s.type === "skills") ? [...new Set(doc.skills.flatMap((g) => g.items))].slice(0, 14) : [];
+
+  const shot = (src: string, title: string) => {
+    const image = <img src={src} alt="" />;
+    return (
+      <div className="cr-shot">
+        {ctx.editable ? image : <Lens lensSize={180} ariaLabel={`Magnify the ${title} image`}>{image}</Lens>}
+      </div>
+    );
+  };
 
   const body = (s: Section) => {
     switch (s.type) {
@@ -25,49 +41,57 @@ export function Creative({ ctx }: TemplateProps) {
         );
       case "skills":
         return (
-          <div className="pf-grid">
+          <div className="pf-grid cr-skills">
             {doc.skills.map((g) => (
-              <div key={g.id} {...el(ctx, `skills.${g.id}`, "pf-card cr-flow")}>
+              <div key={g.id} {...el(ctx, `skills.${g.id}`, "pf-card cr-skill")}>
                 <h3>{g.name}</h3>
-                <ul>{g.items.map((i) => <li key={i}>{i}</li>)}</ul>
+                <p>{g.items.join(", ")}</p>
               </div>
             ))}
           </div>
         );
       case "projects":
         return (
-          <div className="pf-grid cr-rail" tabIndex={0} role="region" aria-label={s.title}>
-            {doc.projects.filter((p) => p.visible).map((p) => (
-              <article key={p.id} {...el(ctx, `project.${p.id}`, "pf-card cr-panel")}>
-                {p.imageUrl && <img className="pf-shot" src={p.imageUrl} alt="" />}
-                <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
-                <p {...el(ctx, `project.${p.id}.description`)}>{p.description}</p>
-                <Tech items={p.tech} />
-                <ProjectLinks url={p.url} repoUrl={p.repoUrl} />
+          <div className="pf-grid cr-deck">
+            {doc.projects.filter((p) => p.visible).map((p, i) => (
+              <article
+                key={p.id}
+                {...el(ctx, `project.${p.id}`, `pf-card cr-panel cr-tone-${i % 3}${p.imageUrl ? " has-image" : ""}`)}
+                data-stack={Math.min(i, 4)}
+              >
+                <div className="cr-panel-text">
+                  <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
+                  <p {...el(ctx, `project.${p.id}.description`)}>{p.description}</p>
+                  <Tech items={p.tech} />
+                  <ProjectLinks url={p.url} repoUrl={p.repoUrl} />
+                </div>
+                {p.imageUrl && shot(p.imageUrl, p.title)}
               </article>
             ))}
           </div>
         );
       case "experience":
         return (
-          <div className="pf-grid cr-line">
+          <div className="pf-grid cr-list">
             {doc.experience.map((e) => (
-              <div key={e.id} {...el(ctx, `experience.${e.id}`, "pf-card cr-node")}>
-                <p className="cr-when">{dates(e.start, e.end)}</p>
-                <h3>{role(e)}</h3>
-                <ul>{e.highlights.map((h, i) => <li key={i} className="pf-muted">{h}</li>)}</ul>
-              </div>
+              <Reveal key={e.id} on={move}>
+                <div {...el(ctx, `experience.${e.id}`, "pf-card cr-item")}>
+                  <h3>{role(e)}</h3>
+                  <p className="cr-when">{[dates(e.start, e.end), e.location].filter(Boolean).join(", ")}</p>
+                  <ul>{e.highlights.map((h, i) => <li key={i} className="pf-muted">{h}</li>)}</ul>
+                </div>
+              </Reveal>
             ))}
           </div>
         );
       case "education":
         return (
-          <div className="pf-grid cr-line">
+          <div className="pf-grid cr-list">
             {doc.education.map((e) => (
-              <div key={e.id} {...el(ctx, `education.${e.id}`, "pf-card cr-node")}>
-                <p className="cr-when">{dates(e.start, e.end)}</p>
+              <div key={e.id} {...el(ctx, `education.${e.id}`, "pf-card cr-item")}>
                 <h3>{e.institution}</h3>
                 <p>{[e.qualification, e.field].filter(Boolean).join(", ")}</p>
+                <p className="cr-when">{dates(e.start, e.end)}</p>
                 {e.details && <p className="pf-muted">{e.details}</p>}
               </div>
             ))}
@@ -75,9 +99,9 @@ export function Creative({ ctx }: TemplateProps) {
         );
       case "certifications":
         return (
-          <ul className="pf-grid">
+          <ul className="pf-grid cr-list">
             {doc.certifications.map((c) => (
-              <li key={c.id} {...el(ctx, `certification.${c.id}`, "cr-chip")}>
+              <li key={c.id} {...el(ctx, `certification.${c.id}`, "cr-item")}>
                 {c.url ? <a href={c.url} rel="noopener noreferrer">{c.name}</a> : c.name}
                 <span className="pf-muted"> {[c.issuer, c.date].filter(Boolean).join(", ")}</span>
               </li>
@@ -86,8 +110,8 @@ export function Creative({ ctx }: TemplateProps) {
         );
       case "achievements":
         return (
-          <ul className="pf-grid">
-            {doc.achievements.map((a) => <li key={a.id} {...el(ctx, `achievement.${a.id}`, "cr-chip")}>{a.text}</li>)}
+          <ul className="pf-grid cr-list">
+            {doc.achievements.map((a) => <li key={a.id} {...el(ctx, `achievement.${a.id}`, "cr-item")}>{a.text}</li>)}
           </ul>
         );
       case "contact":
@@ -105,17 +129,29 @@ export function Creative({ ctx }: TemplateProps) {
 
   return (
     <>
-      {visibleSections(ctx).map((s) =>
+      {sections.map((s) =>
         s.type === "hero" ? (
           <header key={s.id} {...el(ctx, s.id, "pf-section cr-hero")}>
-            {doc.theme.scene3d && (
-              <LazyScene kind="field" color={doc.theme.accent ?? "#ff7a59"} animate={doc.theme.motion !== "none"} />
-            )}
             <div className="pf-wrap cr-hero-text">
-              <Avatar ctx={ctx} />
               <HeroText ctx={ctx} nameClass="cr-name" subClass="cr-sub" />
-              <HeroButton ctx={ctx} />
+              <div className="cr-hero-foot">
+                <Avatar ctx={ctx} />
+                <HeroButton ctx={ctx} />
+              </div>
             </div>
+            {stack.length > 3 && (
+              <div className="cr-strip" aria-hidden>
+                {move ? (
+                  <Marquee pauseOnHover repeat={3} style={{ "--duration": `${stack.length * 4}s`, "--gap": "3rem" } as CSSProperties}>
+                    {stack.map((item) => <span key={item}>{item}</span>)}
+                  </Marquee>
+                ) : (
+                  <div className="cr-strip-still">
+                    {stack.slice(0, 8).map((item) => <span key={item}>{item}</span>)}
+                  </div>
+                )}
+              </div>
+            )}
           </header>
         ) : (
           <section key={s.id} id={s.type} {...el(ctx, s.id, "pf-section cr-section")}>

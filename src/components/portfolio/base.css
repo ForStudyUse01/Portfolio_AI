@@ -75,8 +75,16 @@
 .pf-avatar { width: 8rem; height: 8rem; flex-shrink: 0; overflow: hidden; display: grid; place-items: center; background: var(--pf-surface); border-radius: var(--pf-radius, 4px); }
 .pf-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .pf-avatar span { font-family: var(--pf-display); font-size: 2.75rem; color: var(--pf-muted); }
-.pf-scene { pointer-events: auto; }
-.pf-scene canvas { touch-action: pan-y; }
+/* The 3D hero: a rendered still underneath, the live model on top once it is ready. */
+.pf-stage { position: relative; width: 100%; aspect-ratio: 4 / 3; min-width: 0; }
+.pf-stage::before { content: ""; position: absolute; inset: 8% 2%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(86 112 220 / 0.28), transparent); }
+.pf-stage-poster, .pf-stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pf-stage-poster { object-fit: contain; transition: opacity 400ms ease; }
+.pf-stage-canvas { opacity: 0; transition: opacity 400ms ease; }
+.pf-stage-canvas canvas { touch-action: pan-y; }
+.pf-stage[data-ready] .pf-stage-canvas { opacity: 1; }
+.pf-stage[data-ready] .pf-stage-poster { opacity: 0; }
 .pf-footer { padding-block: 2rem; font-size: 0.85rem; color: var(--pf-muted); border-top: 1px solid var(--pf-line); }
 
 /* Backdrops */

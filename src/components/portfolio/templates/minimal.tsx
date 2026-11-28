@@ -1,20 +1,31 @@
-import type { Section } from "@/lib/portfolio/schema";
+import type { ReactNode } from "react";
+import type { Project, Section } from "@/lib/portfolio/schema";
+import { Safari } from "@/components/visual/illustrations/safari";
 import {
   Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
   visibleSections, type TemplateProps,
 } from "../shared";
 
-/** E: one reading column. A recruiter can scan it in under a minute. */
+/** The address bar shows the real project address, or nothing. */
+function host(p: Project): string {
+  try {
+    return new URL(p.url || p.repoUrl).host;
+  } catch {
+    return "";
+  }
+}
+
+/** Modern Minimal: a clear hierarchy and tidy project cards a recruiter can scan fast. */
 export function Minimal({ ctx }: TemplateProps) {
   const { doc } = ctx;
 
-  const entry = (id: string, key: string, title: string, when: string, children: React.ReactNode) => (
+  const entry = (id: string, key: string, title: string, when: string, children: ReactNode) => (
     <div key={key} {...el(ctx, id, "pf-card mn-entry")}>
-      <div className="mn-entry-head">
+      <p className="mn-when">{when}</p>
+      <div>
         <h3>{title}</h3>
-        {when && <p className="pf-muted">{when}</p>}
+        {children}
       </div>
-      {children}
     </div>
   );
 
@@ -45,12 +56,12 @@ export function Minimal({ ctx }: TemplateProps) {
         );
       case "projects":
         return (
-          <div className="pf-grid">
+          <div className="pf-grid mn-projects">
             {doc.projects.filter((p) => p.visible).map((p) => (
               <article key={p.id} {...el(ctx, `project.${p.id}`, "pf-card mn-project")}>
-                {p.imageUrl && <img className="pf-shot" src={p.imageUrl} alt="" />}
+                {p.imageUrl && <Safari className="mn-frame" url={host(p)} imageSrc={p.imageUrl} />}
                 <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
-                <p {...el(ctx, `project.${p.id}.description`)}>{p.description}</p>
+                <p {...el(ctx, `project.${p.id}.description`, "pf-muted")}>{p.description}</p>
                 <Tech items={p.tech} />
                 <ProjectLinks url={p.url} repoUrl={p.repoUrl} />
               </article>
@@ -59,7 +70,7 @@ export function Minimal({ ctx }: TemplateProps) {
         );
       case "experience":
         return (
-          <div className="pf-grid">
+          <div className="pf-grid mn-entries">
             {doc.experience.map((e) =>
               entry(`experience.${e.id}`, e.id, role(e), dates(e.start, e.end), (
                 <ul className="mn-bullets">{e.highlights.map((h, i) => <li key={i}>{h}</li>)}</ul>
@@ -69,7 +80,7 @@ export function Minimal({ ctx }: TemplateProps) {
         );
       case "education":
         return (
-          <div className="pf-grid">
+          <div className="pf-grid mn-entries">
             {doc.education.map((e) =>
               entry(`education.${e.id}`, e.id, e.institution, dates(e.start, e.end), (
                 <>
@@ -98,7 +109,7 @@ export function Minimal({ ctx }: TemplateProps) {
           </ul>
         );
       case "contact":
-        return <ContactLinks ctx={ctx} />;
+        return <ContactLinks ctx={ctx} className="pf-links mn-contact" />;
       case "custom":
         return (
           <div {...el(ctx, `${s.id}.body`, "pf-prose")}>
@@ -116,9 +127,11 @@ export function Minimal({ ctx }: TemplateProps) {
         s.type === "hero" ? (
           <header key={s.id} {...el(ctx, s.id, "pf-section mn-hero")}>
             <div className="pf-wrap">
-              <Avatar ctx={ctx} />
+              <div className="mn-id">
+                <Avatar ctx={ctx} />
+                {doc.profile.location && <p className="pf-muted">{doc.profile.location}</p>}
+              </div>
               <HeroText ctx={ctx} nameClass="mn-name" subClass="mn-sub" />
-              {doc.profile.location && <p className="pf-muted">{doc.profile.location}</p>}
               <div className="mn-actions">
                 <HeroButton ctx={ctx} />
                 <ContactLinks ctx={ctx} />

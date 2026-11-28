@@ -20,6 +20,20 @@ and saying what should change.
 | GitHub key signing and PDF reading inside the Workers runtime | A real GitHub App installation |
 | Model client retries, timeouts and validation against fake responses | Your model |
 
+## Templates
+
+| Template | What defines it |
+| --- | --- |
+| Premium Editorial | Serif masthead, asymmetric grid, space |
+| Interactive 3D | One studio-lit laptop beside the name; a still image when 3D is off or unsupported |
+| Modern Minimal | Clear hierarchy, project cards, browser frames around project images |
+| Creative Showcase | Very large type, a skill strip, project panels that stack while scrolling |
+| Dark Technical | Navy, monospace headings, a short shell session built from the portfolio |
+
+Sources and licenses of every third-party asset and component are in
+[docs/ASSET_CREDITS.md](docs/ASSET_CREDITS.md). Colours: cool mist, navy and cobalt. Highlighter
+yellow means one thing only, an AI change or selection.
+
 ## Local development
 
 Requires Node 22 or newer.
@@ -54,7 +68,8 @@ sample data at <http://localhost:3000/dev/editor> (disabled in production). Priv
    ```
 
    `0001_schema.sql` creates tables, RLS policies and functions. `0002_storage.sql` creates the
-   private `resumes` bucket and the public `media` bucket.
+   private `resumes` bucket and the public `media` bucket. `0003_template_names.sql` renames the
+   templates.
 3. **Authentication → URL configuration**: set the Site URL to your app origin and allow
    `https://your-domain/auth/**` (and `http://localhost:3000/auth/**` for development).
 4. **Authentication → Providers → Email**: keep email confirmation on and set the minimum password
@@ -181,7 +196,8 @@ Before launch, have someone other than the author review this, and add a retenti
 
 ```
 src/app            pages and API routes
-src/components     portfolio templates, 3D scenes, editor, UI
+src/components     portfolio templates, vendored visual components, editor, UI
+public/assets      locally hosted 3D model and its poster image
 src/lib/portfolio  document schema, change engine, history, publishing
 src/lib/ai         model adapter and development mock
 src/lib/github     GitHub App, safety filters, ranking, analysis
