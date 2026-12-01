@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui";
+import { isStaticPreview } from "@/lib/preview";
 import { HeroDemo, TemplateGallery } from "./_landing/Showcase";
 
 const STEPS = [
@@ -21,10 +22,12 @@ export default function Home() {
               YourStory AI builds a developer portfolio from your resume and GitHub. Then you point at anything and say how it should change.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link href="/signup">Create your portfolio</Link>
-              </Button>
-              <Button asChild size="lg" variant="secondary">
+              {!isStaticPreview && (
+                <Button asChild size="lg">
+                  <Link href="/signup">Create your portfolio</Link>
+                </Button>
+              )}
+              <Button asChild size="lg" variant={isStaticPreview ? "primary" : "secondary"}>
                 <Link href="/templates">Explore templates</Link>
               </Button>
             </div>
@@ -61,12 +64,16 @@ export default function Home() {
             <Link href="/privacy" className="hover:underline">
               How your data is used
             </Link>
-            <Link href="/login" className="hover:underline">
-              Log in
-            </Link>
-            <Link href="/signup" className="hover:underline">
-              Sign up
-            </Link>
+            {!isStaticPreview && (
+              <>
+                <Link href="/login" className="hover:underline">
+                  Log in
+                </Link>
+                <Link href="/signup" className="hover:underline">
+                  Sign up
+                </Link>
+              </>
+            )}
           </span>
         </div>
       </footer>

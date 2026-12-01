@@ -7,9 +7,10 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { asset } from "@/lib/preview";
 
 /** "Classic Laptop" by Arrangemonk, Poly Haven, CC0. See docs/ASSET_CREDITS.md. */
-const MODEL = "/assets/3d/classic_laptop/classic_laptop_1k.gltf";
+const MODEL = asset("/assets/3d/classic_laptop/classic_laptop_1k.gltf");
 
 /** Image-based studio lighting from three.js' RoomEnvironment, so no HDR download. */
 function Studio() {

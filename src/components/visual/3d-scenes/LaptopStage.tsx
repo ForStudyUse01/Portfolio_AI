@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { asset } from "@/lib/preview";
 
 const LaptopScene = lazy(() => import("./LaptopScene"));
 
@@ -60,7 +61,7 @@ export function LaptopStage({
 
   return (
     <div ref={box} className="pf-stage" data-ready={ready || undefined} aria-hidden>
-      <img className="pf-stage-poster" src="/assets/images/classic-laptop-poster.webp" alt="" width={1200} height={900} />
+      <img className="pf-stage-poster" src={asset("/assets/images/classic-laptop-poster.webp")} alt="" width={1200} height={900} />
       {live && visible && (
         <div className="pf-stage-canvas">
           <Quiet>

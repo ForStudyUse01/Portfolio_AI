@@ -147,9 +147,17 @@ Point the Supabase group at a development project if you have one. Still manual:
 arrive, Google sign-in, installing the GitHub App with all or selected repositories, and using the
 dashboard and editor while signed in.
 
+## GitHub Pages preview
+
+<https://forstudyuse01.github.io/Portfolio_AI/> is a static preview of the landing page, the template
+gallery and the data use page. **It is not the application:** there are no accounts, uploads, GitHub
+import, AI editing or publishing there. `.github/workflows/pages.yml` rebuilds it on every push to
+`main`; the repository's Pages source must be **GitHub Actions**. To build it locally, run
+`npm run preview:build` (output in `.preview/out`).
+
 ## Deploying to Cloudflare Workers
 
-> GitHub Pages cannot host this app: it needs server code.
+> GitHub Pages cannot host the app itself: it needs server code.
 
 **Plan:** the compressed Worker is currently about 3.5 MB, above the 3 MB limit of the free plan.
 You need Workers Paid.

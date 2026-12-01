@@ -5,6 +5,7 @@ import { useState } from "react";
 import { PortfolioView, TEMPLATES } from "@/components/portfolio/PortfolioView";
 import { ScaledPreview } from "@/components/portfolio/ScaledPreview";
 import { Button, Dialog } from "@/components/ui";
+import { isStaticPreview } from "@/lib/preview";
 import { samplePortfolio } from "@/lib/portfolio/sample";
 import { TEMPLATE_IDS, type TemplateId } from "@/lib/portfolio/schema";
 
@@ -30,9 +31,11 @@ export function TemplateList() {
                 <Button variant="secondary" size="sm" onClick={() => setOpen(id)}>
                   Preview
                 </Button>
-                <Button asChild size="sm">
-                  <Link href="/signup">Use this template</Link>
-                </Button>
+                {!isStaticPreview && (
+                  <Button asChild size="sm">
+                    <Link href="/signup">Use this template</Link>
+                  </Button>
+                )}
               </div>
             </div>
           </article>
