@@ -52,7 +52,7 @@ export default function Home() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="text-title font-semibold">Five templates, five different layouts</h2>
+          <h2 className="text-title font-semibold">Fifteen templates, fifteen different layouts</h2>
           <p className="mb-8 mt-2 max-w-xl text-muted">Switch whenever you like. Your content stays exactly where it is.</p>
           <TemplateGallery />
         </section>

@@ -31,6 +31,16 @@ See [Checking real services](#checking-real-services) for the commands that clos
 | Modern Minimal | Clear hierarchy, project cards, browser frames around project images |
 | Creative Showcase | Very large type, a skill strip, project panels that stack while scrolling |
 | Dark Technical | Navy, monospace headings, a short shell session built from the portfolio |
+| Sidebar Résumé | Identity and section links stay beside the scrolling record |
+| Career Timeline | One rail down the page, dates on one side of it and roles on the other |
+| Bento Board | Tiles of different widths that wrap without leaving holes |
+| Project Index | Very large name, projects as a wide index of rows |
+| Image Gallery | Staggered project images with a magnifier; type plates where there is no image |
+| Cobalt Poster | One solid colour, very wide type, heavy rules |
+| Open Letter | A single serif sheet read top to bottom |
+| Full-Screen Chapters | A tall panel per section in navy, white and cobalt |
+| Research Paper | Title block, abstract and numbered sections |
+| Spec Sheet | Drawing title block and framed parts on a drafting grid |
 
 Sources and licenses of every third-party asset and component are in
 [docs/ASSET_CREDITS.md](docs/ASSET_CREDITS.md). Colours: cool mist, navy and cobalt. Highlighter
@@ -73,7 +83,8 @@ sample data at <http://localhost:3000/dev/editor> (disabled in production). Priv
    `0001_schema.sql` creates tables, RLS policies and functions. `0002_storage.sql` creates the
    private `resumes` bucket and the public `media` bucket. `0003_template_names.sql` renames the
    templates. `0004_public_lookup_by_address.sql` stops visitors listing published portfolios;
-   public pages need it.
+   public pages need it. `0005_ten_more_templates.sql` adds ten templates; a portfolio cannot
+   be saved with one of them until it has been applied.
 3. **Authentication → URL configuration**: set the Site URL to your app origin and allow
    `https://your-domain/auth/**` (and `http://localhost:3000/auth/**` for development).
 4. **Authentication → Providers → Email**: keep email confirmation on and set the minimum password

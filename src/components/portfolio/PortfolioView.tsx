@@ -6,8 +6,19 @@ import { Creative } from "./templates/creative";
 import { Minimal } from "./templates/minimal";
 import { Obsidian } from "./templates/obsidian";
 import { Swiss } from "./templates/swiss";
+import { Dossier } from "./templates/dossier";
+import { Timeline } from "./templates/timeline";
+import { Bento } from "./templates/bento";
+import { Register } from "./templates/register";
+import { Gallery } from "./templates/gallery";
+import { Poster } from "./templates/poster";
+import { Letter } from "./templates/letter";
+import { Chapters } from "./templates/chapters";
+import { Journal } from "./templates/journal";
+import { Blueprint } from "./templates/blueprint";
 import "./base.css";
 import "./templates/templates.css";
+import "./templates/more.css";
 
 export const TEMPLATES: Record<TemplateId, { name: string; description: string; render: (p: TemplateProps) => React.ReactNode }> = {
   swiss: { name: "Premium Editorial", description: "A large serif masthead, an asymmetric grid and plenty of space.", render: Swiss },
@@ -15,6 +26,16 @@ export const TEMPLATES: Record<TemplateId, { name: string; description: string; 
   minimal: { name: "Modern Minimal", description: "Clear hierarchy and tidy project cards that recruiters scan fast.", render: Minimal },
   creative: { name: "Creative Showcase", description: "Very large type and projects that stack as you scroll.", render: Creative },
   brutalist: { name: "Dark Technical", description: "Navy, monospace headings and a short shell session of your work.", render: Brutalist },
+  dossier: { name: "Sidebar Résumé", description: "Your details stay beside the record while a recruiter scrolls it.", render: Dossier },
+  timeline: { name: "Career Timeline", description: "One rail runs down the page, with every role and date on it.", render: Timeline },
+  bento: { name: "Bento Board", description: "Tiles of different widths that show the whole picture at a glance.", render: Bento },
+  register: { name: "Project Index", description: "A wide index of your work, one row for each project.", render: Register },
+  gallery: { name: "Image Gallery", description: "Large, staggered project images with a magnifier.", render: Gallery },
+  poster: { name: "Cobalt Poster", description: "Solid cobalt, very wide type and heavy rules.", render: Poster },
+  letter: { name: "Open Letter", description: "One quiet sheet in a serif, read from top to bottom.", render: Letter },
+  chapters: { name: "Full-Screen Chapters", description: "Each section fills its own panel, alternating in colour.", render: Chapters },
+  journal: { name: "Research Paper", description: "A title block, an abstract and numbered sections.", render: Journal },
+  blueprint: { name: "Spec Sheet", description: "A drawing title block and framed parts on a drafting grid.", render: Blueprint },
 };
 
 const NONE: ReadonlySet<string> = new Set();
@@ -33,8 +54,10 @@ export function PortfolioView({
   const ctx: RenderContext = { doc, editable, changed };
   const Template = TEMPLATES[doc.templateId].render;
   const page = el(ctx, "page", `pf t-${doc.templateId}`);
+  // Large name styles shrink for long words instead of breaking them.
+  const longestWord = Math.max(1, ...doc.profile.name.split(/[\s-]+/).map((word) => word.length));
   return (
-    <Root {...page} style={{ ...themeVars(doc.theme), ...page.style }} data-motion={doc.theme.motion} data-backdrop={doc.theme.backdrop}>
+    <Root {...page} style={{ "--pf-word": longestWord, ...themeVars(doc.theme), ...page.style } as React.CSSProperties} data-motion={doc.theme.motion} data-backdrop={doc.theme.backdrop}>
       <Template ctx={ctx} />
       <footer className="pf-footer">
         <div className="pf-wrap">{doc.profile.name}</div>

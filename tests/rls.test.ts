@@ -12,6 +12,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildPublicSnapshot } from "@/lib/portfolio/publish";
 import { samplePortfolio } from "@/lib/portfolio/sample";
+import { TEMPLATE_NAMES } from "@/lib/portfolio/names";
+import { TEMPLATE_IDS } from "@/lib/portfolio/schema";
 
 const ALICE = "00000000-0000-4000-8000-00000000000a";
 const BOB = "00000000-0000-4000-8000-00000000000b";
@@ -56,7 +58,7 @@ const anon = <T = Record<string, unknown>>(sql: string, params?: unknown[]) => a
 beforeAll(async () => {
   pg = new PGlite();
   await pg.exec(SUPABASE_STUB);
-  for (const file of ["0001_schema.sql", "0002_storage.sql", "0003_template_names.sql", "0004_public_lookup_by_address.sql"]) {
+  for (const file of ["0001_schema.sql", "0002_storage.sql", "0003_template_names.sql", "0004_public_lookup_by_address.sql", "0005_ten_more_templates.sql"]) {
     await pg.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
   }
   await pg.query("insert into auth.users (id, raw_user_meta_data) values ($1, $2), ($3, null)", [ALICE, { full_name: "Alice" }, BOB]);
@@ -85,6 +87,11 @@ describe("Row Level Security", () => {
   it("is enabled on every table", async () => {
     const { rows } = await pg.query("select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity");
     expect(rows).toEqual([]);
+  });
+
+  it("lists every template the app offers, so each one can be saved", async () => {
+    const { rows } = await pg.query<{ id: string; name: string }>("select id, name from portfolio_templates order by position");
+    expect(rows).toEqual(TEMPLATE_IDS.map((id) => ({ id, name: TEMPLATE_NAMES[id] })));
   });
 
   it("creates a profile and preferences for new users, with training off", async () => {

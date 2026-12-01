@@ -7,7 +7,7 @@ import { z } from "zod";
  */
 
 // Stored in the database, so ids stay stable when a design changes. Order is display order.
-export const TEMPLATE_IDS = ["swiss", "obsidian", "minimal", "creative", "brutalist"] as const;
+export const TEMPLATE_IDS = ["swiss", "obsidian", "minimal", "creative", "brutalist", "dossier", "timeline", "bento", "register", "gallery", "poster", "letter", "chapters", "journal", "blueprint"] as const;
 export const TemplateId = z.enum(TEMPLATE_IDS);
 export type TemplateId = z.infer<typeof TemplateId>;
 

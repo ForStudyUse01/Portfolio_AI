@@ -37,9 +37,9 @@ satisfies the MIT notice requirement. Source was copied from the official regist
 
 | Component | Docs | Local path | Used by | Changes |
 | --- | --- | --- | --- | --- |
-| Blur Fade | [blur-fade](https://magicui.design/docs/components/blur-fade) | `src/components/visual/animations/blur-fade.tsx` | Project and experience entrances | Imports |
+| Blur Fade | [blur-fade](https://magicui.design/docs/components/blur-fade) | `src/components/visual/animations/blur-fade.tsx` | Project and experience entrances; Full-Screen Chapters | Imports |
 | Marquee | [marquee](https://magicui.design/docs/components/marquee) | `src/components/visual/animations/marquee.tsx` | Creative Showcase skill strip | Imports; keyframes in `globals.css` |
-| Lens | [lens](https://magicui.design/docs/components/lens) | `src/components/visual/interactions/lens.tsx` | Creative Showcase project images | Imports |
+| Lens | [lens](https://magicui.design/docs/components/lens) | `src/components/visual/interactions/lens.tsx` | Creative Showcase and Image Gallery project images | Imports |
 | Safari | [safari](https://magicui.design/docs/components/safari) | `src/components/visual/illustrations/safari.tsx` | Modern Minimal project images | Dark variants removed |
 | Terminal | [terminal](https://magicui.design/docs/components/terminal) | `src/components/visual/hero/terminal.tsx` | Dark Technical hero | Template colours instead of fixed ones |
 
@@ -57,7 +57,7 @@ satisfies the MIT notice requirement. Source was copied from the official regist
 
 Served from this app after `next/font` downloads them at build time. All are under the SIL Open Font
 License: Bricolage Grotesque, Instrument Sans, Newsreader, Manrope, Syne, IBM Plex Sans, JetBrains
-Mono, Space Grotesk and Fraunces. The last two are only used by the optional typography settings.
+Mono, Space Grotesk, Fraunces, Archivo, Instrument Serif, Source Serif 4 and Barlow Semi Condensed.
 
 ## Reviewed and not used
 

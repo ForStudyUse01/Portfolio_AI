@@ -104,33 +104,37 @@ export function TemplateGallery() {
   const [selected, setSelected] = useState<TemplateId>("swiss");
   return (
     <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <div className="flex flex-col" role="tablist" aria-label="Templates" aria-orientation="vertical">
-        {TEMPLATE_IDS.map((id) => (
-          <button
-            key={id}
-            role="tab"
-            type="button"
-            aria-selected={selected === id}
-            onClick={() => setSelected(id)}
-            className={cn(
-              "border-l-2 py-3 pl-4 text-left transition-colors",
-              selected === id ? "border-cobalt" : "border-line hover:border-ink",
-            )}
-          >
-            <span className="block font-display text-lg font-semibold">{TEMPLATES[id].name}</span>
-            <span className="block text-sm text-muted">{TEMPLATES[id].description}</span>
-          </button>
-        ))}
-        <Link href={`/templates#${selected}`} className="mt-4 pl-4 text-sm font-semibold text-cobalt underline">
+      <div>
+        <div className="flex flex-wrap gap-2 lg:max-h-[35rem] lg:flex-col lg:flex-nowrap lg:gap-0 lg:overflow-y-auto" role="tablist" aria-label="Templates">
+          {TEMPLATE_IDS.map((id) => (
+            <button
+              key={id}
+              role="tab"
+              type="button"
+              aria-selected={selected === id}
+              onClick={() => setSelected(id)}
+              className={cn(
+                "shrink-0 rounded-control border px-3 py-1.5 text-left font-display font-semibold transition-colors lg:rounded-none lg:border-0 lg:border-l-2 lg:py-2 lg:pl-4",
+                selected === id ? "border-cobalt text-cobalt" : "border-line hover:border-ink",
+              )}
+            >
+              {TEMPLATES[id].name}
+            </button>
+          ))}
+        </div>
+        <Link href={`/templates#${selected}`} className="mt-4 inline-block text-sm font-semibold text-cobalt underline lg:pl-4">
           Open full previews
         </Link>
       </div>
-      <ScaledPreview
-        doc={samplePortfolio(selected)}
-        height={560}
-        label={`Preview of the ${TEMPLATES[selected].name} template with sample content`}
-        className="rounded-panel border border-line-strong"
-      />
+      <div className="min-w-0">
+        <ScaledPreview
+          doc={samplePortfolio(selected)}
+          height={560}
+          label={`Preview of the ${TEMPLATES[selected].name} template with sample content`}
+          className="rounded-panel border border-line-strong"
+        />
+        <p className="mt-3 text-sm text-muted">{TEMPLATES[selected].description}</p>
+      </div>
     </div>
   );
 }

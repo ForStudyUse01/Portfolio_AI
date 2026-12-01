@@ -1,0 +1,25 @@
+import { Avatar, ContactLinks, el, HeroButton, HeroText, visibleSections, type TemplateProps } from "../shared";
+import { SectionBlock } from "./sections";
+
+/** Research Paper: a title block, an abstract and numbered sections. */
+export function Journal({ ctx }: TemplateProps) {
+  return (
+    <div className="jr-paper">
+      {visibleSections(ctx).map((s) =>
+        s.type === "hero" ? (
+          <header key={s.id} {...el(ctx, s.id, "pf-section jr-hero")}>
+            <div className="pf-wrap">
+              <HeroText ctx={ctx} nameClass="jr-name" subClass="jr-sub" />
+              <Avatar ctx={ctx} />
+              {ctx.doc.profile.location && <p className="jr-place">{ctx.doc.profile.location}</p>}
+              <ContactLinks ctx={ctx} />
+              <HeroButton ctx={ctx} />
+            </div>
+          </header>
+        ) : (
+          <SectionBlock key={s.id} ctx={ctx} s={s} className={`jr-section jr-${s.type}`} />
+        ),
+      )}
+    </div>
+  );
+}
