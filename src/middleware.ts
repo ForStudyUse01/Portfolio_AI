@@ -15,7 +15,8 @@ function contentSecurityPolicy(nonce: string) {
     `connect-src 'self' ${supabase}${dev ? " ws:" : ""}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
-    "form-action 'self' https://github.com https://accounts.google.com",
+    // Supabase is listed because Google sign-in redirects through it.
+    `form-action 'self' ${supabase} https://github.com https://accounts.google.com`,
     "object-src 'none'",
   ].join("; ");
 }

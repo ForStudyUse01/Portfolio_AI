@@ -150,13 +150,10 @@ export async function publish(db: SupabaseClient, userId: string, draft: Draft, 
 
 /** Anonymous read used by the public page. */
 export async function loadPublished(anon: SupabaseClient, slug: string): Promise<PortfolioDoc | null> {
-  const { data } = await anon
-    .from("published_portfolios")
-    .select("snapshot, is_public")
-    .eq("slug", slug)
-    .eq("is_public", true)
-    .maybeSingle();
+  const { data, error } = await anon.rpc("get_published_portfolio", { p_slug: slug });
+  // An outage or a missing migration must not look like "no such portfolio".
+  fail("public portfolio", error);
   if (!data) return null;
-  const parsed = PortfolioDoc.safeParse(data.snapshot);
+  const parsed = PortfolioDoc.safeParse(data);
   return parsed.success ? parsed.data : null;
 }

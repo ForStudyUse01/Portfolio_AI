@@ -3,7 +3,7 @@ import { githubConfig } from "@/lib/env";
 import { logSecurityEvent } from "@/lib/security/events";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import {
-  appJwt, exchangeCode, gh, GitHubError, installationToken, paginate, verifyUserInstallations,
+  appJwt, exchangeCode, gh, GitHubError, installationToken, paginate, revokeUserToken, verifyUserInstallations,
   type Installation, type Repo,
 } from "./app";
 
@@ -56,11 +56,20 @@ async function replaceRepositories(userId: string, ref: string, repos: Repo[]) {
 
 /**
  * Completes the OAuth round trip. The user token is used here, to prove access
- * and to list exactly what this person can see, and is then discarded.
+ * and to list exactly what this person can see, then revoked and discarded.
  */
 export async function linkInstallations(userId: string, code: string, installationId: number | null) {
   const config = githubConfig();
   const userToken = await exchangeCode(config, code);
+  try {
+    return await linkWithToken(userId, userToken, installationId);
+  } finally {
+    const revoked = await revokeUserToken(config, userToken).catch(() => false);
+    if (!revoked) console.warn("The GitHub user token could not be revoked; it expires on its own.");
+  }
+}
+
+async function linkWithToken(userId: string, userToken: string, installationId: number | null) {
   const { me, installations } = await verifyUserInstallations(userToken);
 
   if (installationId !== null && !installations.some((i) => i.id === installationId)) {

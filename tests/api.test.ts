@@ -62,7 +62,7 @@ describe("private API routes", () => {
 
 describe("request helpers", () => {
   it("prevents open redirects", () => {
-    for (const bad of ["https://evil.test", "//evil.test", "/\\evil.test", "", null]) expect(safeNextPath(bad)).toBe("/dashboard");
+    for (const bad of ["https://evil.test", "//evil.test", "/\\evil.test", "/\t/evil.test", "/\n/evil.test", "/ /evil.test", "", null]) expect(safeNextPath(bad)).toBe("/dashboard");
     expect(safeNextPath("/dashboard/github")).toBe("/dashboard/github");
   });
 

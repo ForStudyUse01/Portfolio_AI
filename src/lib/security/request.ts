@@ -14,6 +14,7 @@ export function isSameOrigin(request: Request): boolean {
 
 /** Open-redirect guard for `?next=` parameters. */
 export function safeNextPath(value: string | null | undefined, fallback = "/dashboard"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return fallback;
+  // URL parsers drop tabs and newlines, which would turn "/<tab>/host" into "//host".
+  if (!value || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000- \u007f]/.test(value)) return fallback;
   return value;
 }

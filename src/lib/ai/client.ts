@@ -97,6 +97,8 @@ export class InferenceClient {
           method: "POST",
           headers: request.headers,
           body: JSON.stringify(request.body),
+          // A redirect would resend resume text somewhere nobody configured.
+          redirect: "manual",
           signal: AbortSignal.timeout(timeoutMs),
         });
         status = response.status;

@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:live": "vitest run --config vitest.live.config.ts",
     "audit:deps": "npm audit --omit=dev --audit-level=high",
     "check": "npm run typecheck && npm run test && npm run build",
     "cf:build": "opennextjs-cloudflare build",

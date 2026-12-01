@@ -56,7 +56,7 @@ const anon = <T = Record<string, unknown>>(sql: string, params?: unknown[]) => a
 beforeAll(async () => {
   pg = new PGlite();
   await pg.exec(SUPABASE_STUB);
-  for (const file of ["0001_schema.sql", "0002_storage.sql", "0003_template_names.sql"]) {
+  for (const file of ["0001_schema.sql", "0002_storage.sql", "0003_template_names.sql", "0004_public_lookup_by_address.sql"]) {
     await pg.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
   }
   await pg.query("insert into auth.users (id, raw_user_meta_data) values ($1, $2), ($3, null)", [ALICE, { full_name: "Alice" }, BOB]);
@@ -104,9 +104,12 @@ describe("Row Level Security", () => {
     }
   });
 
-  it("anonymous visitors read public snapshots but not the owner id, and cannot write", async () => {
-    expect(await anon("select slug from published_portfolios")).toEqual([{ slug: "alice" }]);
-    await expect(anon("select user_id from published_portfolios")).rejects.toThrow(/permission denied/);
+  it("anonymous visitors fetch one snapshot by address, cannot list them, and cannot write", async () => {
+    const [{ doc }] = await anon<{ doc: { profile: { name: string } } }>("select get_published_portfolio('alice') as doc");
+    expect(doc.profile.name).toBe("Mira Okafor");
+    expect(await anon("select get_published_portfolio('nobody') as doc")).toEqual([{ doc: null }]);
+    await expect(anon("select slug from published_portfolios")).rejects.toThrow(/permission denied/);
+    expect(await bob("select * from published_portfolios")).toEqual([]);
     await expect(anon("update published_portfolios set is_public = false")).rejects.toThrow(/permission denied/);
     await expect(anon("select check_rate_limit('x', 1, 60)")).rejects.toThrow(/permission denied/);
     await expect(anon("select save_portfolio_draft($1, 1, $2)", [alicePortfolio, {}])).rejects.toThrow(/permission denied/);
@@ -140,7 +143,9 @@ describe("Row Level Security", () => {
 
   it("unpublishing hides the page", async () => {
     await alice("update published_portfolios set is_public = false");
-    expect(await anon("select slug from published_portfolios")).toEqual([]);
+    expect(await anon("select get_published_portfolio('alice') as doc")).toEqual([{ doc: null }]);
+    await alice("update published_portfolios set is_public = true");
+    expect(await anon("select get_published_portfolio('alice') is not null as back")).toEqual([{ back: true }]);
   });
 
   it("keeps resume files private to their owner", async () => {

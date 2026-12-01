@@ -13,12 +13,14 @@ and saying what should change.
 
 | Verified locally | Not yet verified (needs your accounts) |
 | --- | --- |
-| Type check, 68 automated tests, production and Cloudflare builds | Sign up, email links and Google sign-in against a real Supabase project |
+| Type check, 70 automated tests, production and Cloudflare builds | Sign up, email links and Google sign-in against a real Supabase project |
 | Migrations and RLS rules on an in-process Postgres (PGlite) with stubbed `auth` and `storage` schemas | The same migrations on hosted Supabase |
 | Public pages and security headers on the local Workers runtime | A deployment to Cloudflare |
 | Editor select, propose, apply and undo in a browser (in-memory backend, development mock) | The signed-in dashboard in a browser |
 | GitHub key signing and PDF reading inside the Workers runtime | A real GitHub App installation |
 | Model client retries, timeouts and validation against fake responses | Your model |
+
+See [Checking real services](#checking-real-services) for the commands that close the right column.
 
 ## Templates
 
@@ -52,6 +54,7 @@ sample data at <http://localhost:3000/dev/editor> (disabled in production). Priv
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm run check` | Type check, tests and production build |
+| `npm run test:live` | Checks against your real services (see below) |
 | `npm run cf:preview` | Run the Cloudflare build locally |
 | `npm run cf:deploy` | Build and deploy |
 | `npm run audit:deps` | Production dependency vulnerabilities |
@@ -69,7 +72,8 @@ sample data at <http://localhost:3000/dev/editor> (disabled in production). Priv
 
    `0001_schema.sql` creates tables, RLS policies and functions. `0002_storage.sql` creates the
    private `resumes` bucket and the public `media` bucket. `0003_template_names.sql` renames the
-   templates.
+   templates. `0004_public_lookup_by_address.sql` stops visitors listing published portfolios;
+   public pages need it.
 3. **Authentication → URL configuration**: set the Site URL to your app origin and allow
    `https://your-domain/auth/**` (and `http://localhost:3000/auth/**` for development).
 4. **Authentication → Providers → Email**: keep email confirmation on and set the minimum password
@@ -113,7 +117,7 @@ Use a separate GitHub App for development, with `http://localhost:3000` callback
 reach a localhost webhook without a tunnel.
 
 How access works: no GitHub token is stored. The user token from the connect step proves which
-installations and repositories that person can see, and is then discarded. Later reads use
+installations and repositories that person can see, and is then revoked and discarded. Later reads use
 one-hour installation tokens requested with read-only permissions. Organisation access must be
 re-confirmed every 24 hours. Disconnecting uninstalls the app from personal accounts; organisation
 owners remove organisation installations on GitHub.
@@ -127,12 +131,30 @@ Set `MODEL_PROVIDER` and `MODEL_API_URL` as described in [docs/MODEL_API.md](doc
 With `MODEL_PROVIDER=mock`, development uses a rule-based stand-in that is labelled in the interface.
 The mock is refused in production: without a model, AI features say they are unavailable.
 
+## Checking real services
+
+`npm run test:live` reads `.env.local` and runs the checks in [`live/`](live). A group with
+missing settings is reported as skipped. Nothing prints keys, repository names or file contents.
+
+| Group | Needs | What it does |
+| --- | --- | --- |
+| Supabase | The three Supabase variables | Creates throwaway `@example.com` users; checks confirmation and recovery tokens, drafts, RLS between two users, private storage, publishing, unpublishing and account deletion; then removes them. Fails if email confirmation is off or Google is not enabled |
+| GitHub App | App ID, slug, private key | Checks the app is read-only. With `LIVE_GITHUB_INSTALLATION_ID` (use your own) it also analyses one repository, private if there is one |
+| Model | `MODEL_PROVIDER`, `MODEL_API_URL` | Runs all four tasks with fictional data, including prompt injection attempts |
+| Deployment | `LIVE_APP_URL` | Anonymous smoke test: headers, login redirect, CSRF, webhook signature, missing pages |
+
+Point the Supabase group at a development project if you have one. Still manual: that emails
+arrive, Google sign-in, installing the GitHub App with all or selected repositories, and using the
+dashboard and editor while signed in.
+
 ## Deploying to Cloudflare Workers
 
 > GitHub Pages cannot host this app: it needs server code.
 
-**Plan:** the compressed Worker is currently about 3.4 MB, above the 3 MB limit of the free plan.
+**Plan:** the compressed Worker is currently about 3.5 MB, above the 3 MB limit of the free plan.
 You need Workers Paid.
+
+Apply new database migrations **before** deploying code that depends on them.
 
 1. `npx wrangler login`
 2. Set server secrets:
@@ -172,7 +194,7 @@ is kept as `middleware` on purpose because it runs on the edge runtime that the 
 ## Security model
 
 - **Row Level Security** on every table. Apart from the template catalogue, anonymous visitors can
-  read only four columns of public rows in `published_portfolios`, which hold a sanitised snapshot.
+  read no tables. They fetch one sanitised snapshot at a time, by its exact address.
   GitHub tables are written only by the server.
 - **Private API routes** check origin (CSRF) and session, validate input, and rate limit costly or
   sensitive actions before any work.
@@ -187,7 +209,7 @@ is kept as `middleware` on purpose because it runs on the edge runtime that the 
 - **Repository content** is untrusted: credential and environment files are never fetched, known
   secret formats are redacted, and model output cannot do anything but propose typed changes.
 - **Account deletion** disconnects GitHub, deletes stored files and removes the auth user, which
-  cascades to every row.
+  cascades to every row. Rate limit keys are stored as hashes.
 
 Before launch, have someone other than the author review this, and add a retention job for
 `security_events` and `rate_limits`.

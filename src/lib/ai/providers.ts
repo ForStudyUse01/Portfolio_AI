@@ -124,12 +124,17 @@ export interface AiStatus {
 
 export function aiStatus(env: NodeJS.ProcessEnv = process.env): AiStatus {
   const provider = env.MODEL_PROVIDER?.trim();
+  // The first test is inlined by the build, so a run-time variable cannot switch the mock on.
+  const production = process.env.NODE_ENV === "production" || env.NODE_ENV === "production";
   if (provider === "mock") {
-    return env.NODE_ENV === "production"
+    return production
       ? { available: false, provider: "none", detail: "The development mock is disabled in production." }
       : { available: true, provider: "mock", detail: "Development mock. Results are rule-based, not from your model." };
   }
   if (provider === "http" || provider === "openai-compatible") {
+    if (production && env.MODEL_API_URL?.startsWith("http://")) {
+      return { available: false, provider: "none", detail: "MODEL_API_URL must use https in production." };
+    }
     return env.MODEL_API_URL
       ? { available: true, provider, detail: `Connected to ${env.MODEL_MODEL_ID || "the configured model"}.` }
       : { available: false, provider: "none", detail: "MODEL_API_URL is not set." };

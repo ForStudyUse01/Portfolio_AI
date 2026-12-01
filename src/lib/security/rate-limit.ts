@@ -14,11 +14,18 @@ export function memoryRateLimit(key: string, limit: number, windowSeconds: numbe
   return entry.hits <= limit;
 }
 
+async function digest(value: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 /**
  * Database-backed so limits hold across Worker isolates. Falls back to a
  * per-instance counter if the database is unavailable.
  */
-export async function rateLimit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
+export async function rateLimit(name: string, limit: number, windowSeconds: number): Promise<boolean> {
+  // Names can contain email and IP addresses, so only a digest is stored.
+  const key = await digest(name);
   const admin = createSupabaseAdmin();
   if (admin) {
     const { data, error } = await admin.rpc("check_rate_limit", {

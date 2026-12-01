@@ -122,6 +122,26 @@ export async function exchangeCode(
   return data.access_token;
 }
 
+/** Ends a user token as soon as it has served its purpose. */
+export async function revokeUserToken(
+  config: { clientId: string; clientSecret: string },
+  userToken: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<boolean> {
+  const response = await fetchImpl(`https://api.github.com/applications/${encodeURIComponent(config.clientId)}/token`, {
+    method: "DELETE",
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Basic ${Buffer.from(`${config.clientId}:${config.clientSecret}`).toString("base64")}`,
+      "User-Agent": "yourstory-ai",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    body: JSON.stringify({ access_token: userToken }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  return response.status === 204;
+}
+
 export interface Installation {
   id: number;
   account: { id: number; login: string; type: "User" | "Organization" };

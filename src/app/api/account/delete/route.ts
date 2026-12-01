@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { removeUserFiles } from "@/lib/account";
 import { ApiError, authedRoute } from "@/lib/api";
+import { callGitHub } from "@/lib/github/route-errors";
 import { disconnectAll } from "@/lib/github/service";
 import { logSecurityEvent } from "@/lib/security/events";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
@@ -14,16 +16,10 @@ export const POST = authedRoute(
     if (!admin) throw new ApiError(503, "Account deletion needs the service role key to be configured.");
 
     // External and stored data first; database rows cascade from the auth user.
-    await disconnectAll(user.id);
-    for (const bucket of ["resumes", "media"]) {
-      for (;;) {
-        const { data, error } = await admin.storage.from(bucket).list(user.id, { limit: 100 });
-        if (error) throw new ApiError(502, "Stored files could not be removed. The account was not deleted; try again.");
-        if (!data.length) break;
-        const removed = await admin.storage.from(bucket).remove(data.map((f) => `${user.id}/${f.name}`));
-        if (removed.error) throw new ApiError(502, "Stored files could not be removed. Try again.");
-      }
-    }
+    await callGitHub(() => disconnectAll(user.id));
+    await removeUserFiles(admin, user.id).catch(() => {
+      throw new ApiError(502, "Stored files could not be removed. The account was not deleted; try again.");
+    });
     const { error } = await admin.auth.admin.deleteUser(user.id);
     if (error) throw new ApiError(502, "The account could not be deleted. Try again.");
     await logSecurityEvent("account_deleted");
