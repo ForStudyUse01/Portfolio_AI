@@ -68,6 +68,7 @@ sample data at <http://localhost:3000/dev/editor> (disabled in production). Priv
 | `npm run cf:preview` | Run the Cloudflare build locally |
 | `npm run cf:deploy` | Build and deploy |
 | `npm run audit:deps` | Production dependency vulnerabilities |
+| `npm run seed:accounts` | Create test logins in your Supabase project (passwords go to the ignored `.env.seed.local`) |
 
 ## Supabase
 
