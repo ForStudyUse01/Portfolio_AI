@@ -1,15 +1,13 @@
 import type { Section } from "@/lib/portfolio/schema";
 import { LaptopStage } from "@/components/visual/3d-scenes/LaptopStage";
-import { Reveal } from "@/components/visual/animations/Reveal";
 import {
-  animated, Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
+  Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
   visibleSections, type TemplateProps,
 } from "../shared";
 
 /** Interactive 3D: one real object, studio lit, beside the words. Everything below is quiet. */
 export function Obsidian({ ctx }: TemplateProps) {
   const { doc } = ctx;
-  const move = animated(ctx);
 
   const body = (s: Section) => {
     switch (s.type) {
@@ -39,16 +37,14 @@ export function Obsidian({ ctx }: TemplateProps) {
       case "projects":
         return (
           <div className="pf-grid ob-projects">
-            {doc.projects.filter((p) => p.visible).map((p, i) => (
-              <Reveal key={p.id} on={move} delay={(i % 2) * 0.08}>
-                <article {...el(ctx, `project.${p.id}`, "pf-card ob-plate ob-project")}>
+            {doc.projects.filter((p) => p.visible).map((p) => (
+              <article key={p.id} {...el(ctx, `project.${p.id}`, "pf-card ob-plate ob-project")}>
                   {p.imageUrl && <img className="pf-shot" src={p.imageUrl} alt="" />}
                   <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
                   <p {...el(ctx, `project.${p.id}.description`, "pf-muted")}>{p.description}</p>
                   <Tech items={p.tech} />
                   <ProjectLinks url={p.url} repoUrl={p.repoUrl} />
-                </article>
-              </Reveal>
+              </article>
             ))}
           </div>
         );

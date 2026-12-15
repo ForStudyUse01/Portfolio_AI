@@ -7,12 +7,13 @@ import type { Project, Section } from "@/lib/portfolio/schema";
 import {
   ContactLinks, dates, el, EmptyHint, Paragraphs, ProjectLinks, role, Tech, type RenderContext,
 } from "../shared";
+import { More } from "../extras";
 
 export type ProjectRenderer = (project: Project, index: number) => ReactNode;
 
-export function ProjectCard({ ctx, p, className = "", media }: { ctx: RenderContext; p: Project; className?: string; media?: ReactNode }) {
+export function ProjectCard({ ctx, p, className = "", media, id }: { ctx: RenderContext; p: Project; className?: string; media?: ReactNode; id?: string }) {
   return (
-    <article {...el(ctx, `project.${p.id}`, `pf-card x-project${p.imageUrl ? " has-image" : ""} ${className}`)}>
+    <article id={id} {...el(ctx, `project.${p.id}`, `pf-card x-project${p.imageUrl ? " has-image" : ""} ${className}`)}>
       {media ?? (p.imageUrl && <img className="pf-shot" src={p.imageUrl} alt="" />)}
       <div className="x-project-text">
         <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
@@ -36,7 +37,7 @@ function Entry({ ctx, id, when, title, children }: { ctx: RenderContext; id: str
   );
 }
 
-export function SectionBody({ ctx, s, project }: { ctx: RenderContext; s: Section; project?: ProjectRenderer }) {
+export function SectionBody({ ctx, s, project, fold }: { ctx: RenderContext; s: Section; project?: ProjectRenderer; fold?: boolean }) {
   const { doc } = ctx;
   switch (s.type) {
     case "intro":
@@ -79,16 +80,28 @@ export function SectionBody({ ctx, s, project }: { ctx: RenderContext; s: Sectio
     case "experience":
       return (
         <ol className="pf-grid x-entries">
-          {doc.experience.map((e) => (
-            <Entry key={e.id} ctx={ctx} id={`experience.${e.id}`} when={dates(e.start, e.end)} title={role(e)}>
-              {e.location && <p className="pf-muted">{e.location}</p>}
+          {doc.experience.map((e, n) => {
+            const highlights = e.highlights.length > 0 && (
               <ul className="x-bullets">
                 {e.highlights.map((h, i) => (
                   <li key={i}>{h}</li>
                 ))}
               </ul>
-            </Entry>
-          ))}
+            );
+            return (
+              <Entry key={e.id} ctx={ctx} id={`experience.${e.id}`} when={dates(e.start, e.end)} title={role(e)}>
+                {e.location && <p className="pf-muted">{e.location}</p>}
+                {fold && highlights ? (
+                  // The latest role starts open.
+                  <More ctx={ctx} label={e.highlights.length === 1 ? "1 highlight" : `${e.highlights.length} highlights`} open={n === 0}>
+                    {highlights}
+                  </More>
+                ) : (
+                  highlights
+                )}
+              </Entry>
+            );
+          })}
         </ol>
       );
     case "education":
@@ -148,19 +161,25 @@ export function SectionBlock({
   s,
   className,
   project,
+  fold,
+  lead,
   wrap = true,
 }: {
   ctx: RenderContext;
   s: Section;
   className: string;
   project?: ProjectRenderer;
+  fold?: boolean;
+  /** Sits between the heading and the content. */
+  lead?: ReactNode;
   wrap?: boolean;
 }) {
   const content = (
     <>
       <h2 {...el(ctx, `${s.id}.title`)}>{s.title}</h2>
+      {lead}
       <div className="x-body">
-        <SectionBody ctx={ctx} s={s} project={project} />
+        <SectionBody ctx={ctx} s={s} project={project} fold={fold} />
         <EmptyHint ctx={ctx} section={s} />
       </div>
     </>

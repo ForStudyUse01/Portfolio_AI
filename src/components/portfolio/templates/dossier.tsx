@@ -20,7 +20,7 @@ export function Dossier({ ctx }: TemplateProps) {
               <HeroButton ctx={ctx} />
             </header>
           )}
-          <nav className="ds-nav" aria-label="Sections">
+          <nav className="ds-nav" aria-label="Sections" data-pf-nav>
             <ul>
               {rest.map((s) => (
                 <li key={s.id}>
@@ -33,7 +33,7 @@ export function Dossier({ ctx }: TemplateProps) {
       </div>
       <div className="ds-main">
         {rest.map((s) => (
-          <SectionBlock key={s.id} ctx={ctx} s={s} className="ds-section" />
+          <SectionBlock key={s.id} ctx={ctx} s={s} className="ds-section" fold />
         ))}
       </div>
     </div>

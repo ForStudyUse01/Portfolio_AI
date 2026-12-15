@@ -37,13 +37,29 @@ satisfies the MIT notice requirement. Source was copied from the official regist
 
 | Component | Docs | Local path | Used by | Changes |
 | --- | --- | --- | --- | --- |
-| Blur Fade | [blur-fade](https://magicui.design/docs/components/blur-fade) | `src/components/visual/animations/blur-fade.tsx` | Project and experience entrances; Full-Screen Chapters | Imports |
 | Marquee | [marquee](https://magicui.design/docs/components/marquee) | `src/components/visual/animations/marquee.tsx` | Creative Showcase skill strip | Imports; keyframes in `globals.css` |
 | Lens | [lens](https://magicui.design/docs/components/lens) | `src/components/visual/interactions/lens.tsx` | Creative Showcase and Image Gallery project images | Imports |
 | Safari | [safari](https://magicui.design/docs/components/safari) | `src/components/visual/illustrations/safari.tsx` | Modern Minimal project images | Dark variants removed |
 | Terminal | [terminal](https://magicui.design/docs/components/terminal) | `src/components/visual/hero/terminal.tsx` | Dark Technical hero | Template colours instead of fixed ones |
 
 "Imports" means `motion/react` became `framer-motion` and `cn` comes from `@/lib/cn`.
+
+## Portfolio visual effects
+
+In `src/components/portfolio/effects/`, checked on 4 December 2026. Ported parts are MIT licensed;
+the copyright lines and license text are in
+[`LICENSES.md`](../src/components/portfolio/effects/LICENSES.md). No package was added.
+
+| Effect | Based on |
+| --- | --- |
+| Silk Page | Silk shader by Giorgi Azmaipharashvili, as packaged by Inspira UI; recoloured |
+| Pond Ripple | Water simulation from jquery.ripples; new drawing pass |
+| Glass Shatter | Polygon splitting from shatter.js |
+| Flashlight | Spotlight from Motion-Primitives |
+| Photo Trail, Follow Text | Fancy Components |
+| Book Flip | Page fold geometry from StPageFlip |
+| Liquid Glass | Displacement map from liquid-glass-web-react |
+| Pour Scroll, Sunset Scroll | Written for this project: no suitable existing implementation was found |
 
 ## Rendering libraries
 
@@ -72,5 +88,6 @@ advice.
 | [React Bits](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md) | MIT with Commons Clause: no redistribution of components, including in a bundle |
 | [Spline](https://spline.design/terms) | No clear right to self-host exported scenes in a public repository; export needs an account |
 | [Uiverse](https://github.com/uiverse-io/galaxy) | MIT and usable, but its elements did not improve any of these layouts |
+| [CodePen](https://codepen.io) and Uiverse effect pages | Could not be read by the research tool, so their terms were not checked and nothing was copied |
 | three.js example models | The code license does not clearly cover the model files |
 | [Khronos glTF samples](https://github.com/KhronosGroup/glTF-Sample-Assets) | Licenses differ per model; none suited a developer portfolio better |

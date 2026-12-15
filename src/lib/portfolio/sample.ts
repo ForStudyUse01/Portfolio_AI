@@ -37,3 +37,30 @@ export function samplePortfolio(templateId: TemplateId = "minimal"): PortfolioDo
     education: [{ id: "e1", institution: "University of Lagos", qualification: "BSc", field: "Computer Science", start: "2018", end: "2022", details: "" }],
   };
 }
+
+/**
+ * The same fictional person with a longer record, for the full-page template
+ * demos, where there has to be enough to scroll through.
+ */
+export function sampleShowcase(templateId: TemplateId = "minimal"): PortfolioDoc {
+  const doc = samplePortfolio(templateId);
+  const extra = { url: "", imageUrl: "", source: "manual" as const, githubRepoId: null, isPrivate: false, visible: true };
+  return {
+    ...doc,
+    skills: [...doc.skills, { id: "practice", name: "Practice", items: ["API design", "Incident review", "Observability"] }],
+    projects: [
+      ...doc.projects,
+      { ...extra, id: "quiet", title: "Quietpager", description: "Groups repeated alerts so the person on call is woken once, with the context attached.", tech: ["Go", "Kafka"], repoUrl: "https://github.com/example/quietpager" },
+      { ...extra, id: "drift", title: "Driftcheck", description: "Compares running infrastructure with its Terraform and reports what no longer matches.", tech: ["Python", "Terraform"], repoUrl: "https://github.com/example/driftcheck" },
+    ],
+    experience: [
+      ...doc.experience,
+      { id: "x3", kind: "work", role: "Volunteer mentor", organization: "Open Source Fridays", location: "Lagos", start: "2020", end: "2021", highlights: ["Reviewed first contributions.", "Ran a weekly session on reading unfamiliar code."] },
+    ],
+    certifications: [{ id: "c1", name: "Sample cloud practitioner certificate", issuer: "Example Institute", date: "2024", url: "" }],
+    achievements: [
+      { id: "a1", text: "Gave a talk on idempotent payment APIs at a sample developer meetup." },
+      { id: "a2", text: "Maintains a small open source library for retry policies." },
+    ],
+  };
+}

@@ -31,6 +31,9 @@ export function TemplateList() {
                 <Button variant="secondary" size="sm" onClick={() => setOpen(id)}>
                   Preview
                 </Button>
+                <Button asChild variant="secondary" size="sm">
+                  <Link href={`/templates/${id}`}>Full page</Link>
+                </Button>
                 {!isStaticPreview && (
                   <Button asChild size="sm">
                     <Link href="/signup">Use this template</Link>

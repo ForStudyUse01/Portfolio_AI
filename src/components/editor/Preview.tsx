@@ -48,7 +48,14 @@ export function Preview({
     if (!root || !node) return setBox(null);
     const a = node.getBoundingClientRect();
     const b = root.getBoundingClientRect();
-    setBox({ top: a.top - b.top, left: a.left - b.left, width: a.width, height: a.height });
+    const next = { top: a.top - b.top, left: a.left - b.left, width: a.width, height: a.height };
+    // Keep the old object when nothing moved. A new one re-renders the portfolio,
+    // which rescans its motion, which asks for another measure, without end.
+    setBox((prev) =>
+      prev && prev.top === next.top && prev.left === next.left && prev.width === next.width && prev.height === next.height
+        ? prev
+        : next,
+    );
   }, [selected]);
 
   useLayoutEffect(measure, [measure, doc, device]);
@@ -60,10 +67,13 @@ export function Preview({
     const late = setTimeout(measure, 800);
     const root = stage.current;
     root.addEventListener("scroll", measure, true);
+    // Scroll motion moves elements after the scroll event itself.
+    root.addEventListener("pf:moved", measure);
     return () => {
       observer.disconnect();
       clearTimeout(late);
       root.removeEventListener("scroll", measure, true);
+      root.removeEventListener("pf:moved", measure);
     };
   }, [measure, doc]);
 

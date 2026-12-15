@@ -1,6 +1,8 @@
 import type { PortfolioDoc, TemplateId } from "@/lib/portfolio/schema";
 import { el, type RenderContext, type TemplateProps } from "./shared";
 import { themeVars } from "./style";
+import { Effects } from "./effects/Effects";
+import { Motion } from "./motion/Motion";
 import { Brutalist } from "./templates/brutalist";
 import { Creative } from "./templates/creative";
 import { Minimal } from "./templates/minimal";
@@ -19,6 +21,8 @@ import { Blueprint } from "./templates/blueprint";
 import "./base.css";
 import "./templates/templates.css";
 import "./templates/more.css";
+import "./motion/motion.css";
+import "./effects/effects.css";
 
 export const TEMPLATES: Record<TemplateId, { name: string; description: string; render: (p: TemplateProps) => React.ReactNode }> = {
   swiss: { name: "Premium Editorial", description: "A large serif masthead, an asymmetric grid and plenty of space.", render: Swiss },
@@ -44,11 +48,14 @@ export function PortfolioView({
   doc,
   editable = false,
   changed = NONE,
+  still = false,
   as: Root = "div",
 }: {
   doc: PortfolioDoc;
   editable?: boolean;
   changed?: ReadonlySet<string>;
+  /** A picture of the page, such as a thumbnail: no scroll motion or chrome. */
+  still?: boolean;
   as?: "div" | "main";
 }) {
   const ctx: RenderContext = { doc, editable, changed };
@@ -58,10 +65,12 @@ export function PortfolioView({
   const longestWord = Math.max(1, ...doc.profile.name.split(/[\s-]+/).map((word) => word.length));
   return (
     <Root {...page} style={{ "--pf-word": longestWord, ...themeVars(doc.theme), ...page.style } as React.CSSProperties} data-motion={doc.theme.motion} data-backdrop={doc.theme.backdrop}>
+      {!still && <Motion template={doc.templateId} level={doc.theme.motion} chrome={!editable} />}
       <Template ctx={ctx} />
       <footer className="pf-footer">
         <div className="pf-wrap">{doc.profile.name}</div>
       </footer>
+      {!still && <Effects template={doc.templateId} level={doc.theme.motion} editable={editable} theme={doc.theme} projects={doc.projects} />}
     </Root>
   );
 }

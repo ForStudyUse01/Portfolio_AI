@@ -72,7 +72,7 @@ export function HeroDemo() {
             transition={{ duration: 0.35 }}
             inert
           >
-            <PortfolioView doc={doc} editable />
+            <PortfolioView doc={doc} editable still />
           </motion.div>
         </div>
       </div>

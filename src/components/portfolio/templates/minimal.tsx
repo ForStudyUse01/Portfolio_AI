@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { Project, Section } from "@/lib/portfolio/schema";
 import { Safari } from "@/components/visual/illustrations/safari";
 import {
   Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
   visibleSections, type TemplateProps,
 } from "../shared";
+import { SectionNav } from "../extras";
 
 /** The address bar shows the real project address, or nothing. */
 function host(p: Project): string {
@@ -123,7 +124,7 @@ export function Minimal({ ctx }: TemplateProps) {
 
   return (
     <>
-      {visibleSections(ctx).map((s) =>
+      {visibleSections(ctx).map((s, n) =>
         s.type === "hero" ? (
           <header key={s.id} {...el(ctx, s.id, "pf-section mn-hero")}>
             <div className="pf-wrap">
@@ -139,13 +140,16 @@ export function Minimal({ ctx }: TemplateProps) {
             </div>
           </header>
         ) : (
-          <section key={s.id} id={s.type} {...el(ctx, s.id, "pf-section mn-section")}>
-            <div className="pf-wrap">
-              <h2 {...el(ctx, `${s.id}.title`)}>{s.title}</h2>
-              {body(s)}
-              <EmptyHint ctx={ctx} section={s} />
-            </div>
-          </section>
+          <Fragment key={s.id}>
+            {n === 1 && <SectionNav ctx={ctx} className="pf-nav mn-nav" />}
+            <section id={s.type} {...el(ctx, s.id, "pf-section mn-section")}>
+              <div className="pf-wrap">
+                <h2 {...el(ctx, `${s.id}.title`)}>{s.title}</h2>
+                {body(s)}
+                <EmptyHint ctx={ctx} section={s} />
+              </div>
+            </section>
+          </Fragment>
         ),
       )}
     </>

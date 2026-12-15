@@ -1,0 +1,104 @@
+/* Styles for the layers the effects add. Nothing here applies without scripts. */
+.pf [data-fx-host] { isolation: isolate; }
+.pf [data-fx-rel], .pf[data-fx-rel] { position: relative; }
+.pf .fx-layer { position: absolute; inset: 0; display: block; margin: 0; padding: 0; pointer-events: none; border-radius: inherit; }
+.pf .fx-behind { z-index: -1; overflow: hidden; }
+.pf .fx-above { z-index: 3; overflow: hidden; }
+.pf .fx-layer canvas { display: block; width: 100%; height: 100%; }
+.pf .fx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Silk fades out before the section ends. */
+.pf .fx-silk { -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.t-dossier .fx-silk { -webkit-mask-image: none; mask-image: none; }
+
+/* Glass shards fly above the page, and never catch a click. */
+.pf .fx-shards { position: absolute; top: 0; left: 0; z-index: 30; pointer-events: none; max-width: none; }
+.pf [data-fx-wait] { opacity: 0 !important; }
+
+/* Flashlight */
+.pf .fx-lamp { opacity: 0; transition: opacity 350ms ease; }
+.pf .fx-lamp[data-lit] { opacity: var(--fx-strength, 1); }
+.pf .fx-lamp[data-tone="dark"] {
+  mix-blend-mode: screen;
+  background: radial-gradient(360px circle at var(--fx-x) var(--fx-y), rgb(147 166 255 / 0.3), rgb(147 166 255 / 0.1) 45%, transparent 70%);
+}
+.pf .fx-lamp[data-tone="light"] {
+  background:
+    radial-gradient(230px circle at var(--fx-x) var(--fx-y), rgb(43 68 224 / 0.06), transparent 70%),
+    radial-gradient(430px circle at var(--fx-x) var(--fx-y), transparent 35%, rgb(16 27 45 / 0.085) 100%);
+}
+
+/* Photo trail */
+.pf .fx-trail-item { position: absolute; top: 0; left: 0; width: clamp(7rem, 16cqi, 12rem); aspect-ratio: 4 / 3; opacity: 0; will-change: transform, opacity; }
+.pf .fx-trail-item img, .pf .fx-plate { display: flex; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; box-shadow: 0 16px 34px -18px rgb(16 27 45 / 0.55); }
+.pf .fx-plate { align-items: flex-end; padding: 0.7rem; font: 600 0.85rem / 1.25 var(--pf-display); color: #fff; background: #101b2d; overflow: hidden; }
+.pf .fx-plate-1 { background: #2b44e0; }
+.pf .fx-plate-2 { background: #e6ebf4; color: #101b2d; }
+
+/* Follow text: a copy of the heading, letter by letter, over the real one. */
+.pf [data-fx-following] { color: transparent !important; text-shadow: none; }
+.pf .fx-follow { position: absolute; inset: 0; display: block; pointer-events: none; }
+.pf .fx-follow > span { position: absolute; display: block; margin: 0; padding: 0; white-space: pre; will-change: transform; }
+
+/* Pour */
+.pf .fx-pour { bottom: auto; border-radius: 0; }
+.pf .fx-pour svg { display: block; width: 100%; }
+
+/* Sunset: one screen of light that stays put while the page moves under it. */
+.pf .fx-sunset { position: sticky; top: 0; z-index: 2; height: 0; pointer-events: none; }
+.pf .fx-sunset > div { position: absolute; top: 0; left: 0; width: 100%; }
+.pf .fx-sunset[data-tone="light"] > div { mix-blend-mode: multiply; }
+.pf .fx-sunset[data-tone="dark"] > div { mix-blend-mode: screen; opacity: 0.7; }
+
+/* Book: pages stacked in one place, the tallest sets the height. */
+.pf [data-fx-book] { position: relative; display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; isolation: isolate; touch-action: pan-y; }
+.pf [data-fx-book]::before { display: none; }
+.pf [data-fx-book] > :not(.fx-layer) {
+  grid-area: 1 / 1; margin: 0 !important; padding: 1.5rem !important; visibility: hidden;
+  opacity: 1 !important; transform: none !important; translate: none !important; animation: none !important;
+  background: var(--pf-bg) !important; border: 1px solid var(--pf-line) !important; border-radius: 4px !important;
+  box-shadow: none; align-content: start;
+}
+.pf [data-fx-book] > [data-fx-current] { visibility: visible; }
+.pf [data-fx-book] > .fx-flap {
+  display: none; inset: auto; top: 0; left: 0; z-index: 3; transform-origin: 0 0; border-radius: 0;
+  background: linear-gradient(94deg,
+    color-mix(in oklab, var(--pf-ink) 10%, var(--pf-bg)) 0,
+    color-mix(in oklab, var(--pf-ink) 5%, var(--pf-bg)) calc(var(--fx-fold, 100px) * 0.45),
+    var(--pf-bg) calc(var(--fx-fold, 100px) * 0.72),
+    color-mix(in oklab, var(--pf-ink) 20%, var(--pf-bg)) var(--fx-fold, 100px));
+}
+.pf .fx-book-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.9rem; font-size: 0.875rem; }
+.pf .fx-book-controls button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--pf-line); border-radius: 999px; min-height: 2.5rem; padding: 0.35rem 1rem; cursor: pointer; }
+.pf .fx-book-controls button:hover:not(:disabled) { border-color: var(--pf-accent); }
+.pf .fx-book-controls button:focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 2px; }
+.pf .fx-book-controls button:disabled { opacity: 0.4; cursor: default; }
+.pf .fx-book-controls button[data-list] { margin-left: auto; }
+.pf .fx-book-controls[data-list] > :not([data-list]) { display: none; }
+
+/* Liquid glass */
+.pf [data-fx-glass="surface"] {
+  background: color-mix(in srgb, var(--pf-bg) 78%, transparent) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  backdrop-filter: var(--fx-glass, blur(10px) saturate(1.5));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(147 166 255 / 0.35), 0 10px 30px -22px rgb(16 27 45 / 0.7);
+}
+.pf .fx-sheen {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 1px 0 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(147 166 255 / 0.35);
+}
+.pf .fx-sheen::after {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 300ms ease; mix-blend-mode: soft-light;
+  background: radial-gradient(260px circle at var(--fx-x, 50%) var(--fx-y, 0), rgb(196 210 255 / 0.4), transparent 70%);
+}
+.pf [data-fx-host]:hover > .fx-sheen::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pf .fx-sheen::after, .pf .fx-lamp { transition: none; }
+}
+@media print {
+  .pf .fx-layer, .pf .fx-shards, .pf .fx-sunset, .pf .fx-book-controls { display: none !important; }
+  .pf [data-fx-wait] { opacity: 1 !important; }
+  .pf [data-fx-following] { color: inherit !important; }
+  .pf [data-fx-book] { display: block !important; }
+  .pf [data-fx-book] > :not(.fx-layer) { visibility: visible; clip-path: none !important; }
+}

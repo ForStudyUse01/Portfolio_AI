@@ -36,7 +36,7 @@ export function ScaledPreview({
           inert
           style={{ width, height: height / scale, transform: `scale(${scale})`, transformOrigin: "top left", overflow: "hidden" }}
         >
-          <PortfolioView doc={{ ...doc, theme: { ...doc.theme, scene3d: false, motion: "none" } }} />
+          <PortfolioView doc={{ ...doc, theme: { ...doc.theme, scene3d: false, motion: "none" } }} still />
         </div>
       )}
     </div>

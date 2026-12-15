@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Section } from "@/lib/portfolio/schema";
 import { Marquee } from "@/components/visual/animations/marquee";
-import { Reveal } from "@/components/visual/animations/Reveal";
 import { Lens } from "@/components/visual/interactions/lens";
 import {
   animated, Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
@@ -74,13 +73,11 @@ export function Creative({ ctx }: TemplateProps) {
         return (
           <div className="pf-grid cr-list">
             {doc.experience.map((e) => (
-              <Reveal key={e.id} on={move}>
-                <div {...el(ctx, `experience.${e.id}`, "pf-card cr-item")}>
+              <div key={e.id} {...el(ctx, `experience.${e.id}`, "pf-card cr-item")}>
                   <h3>{role(e)}</h3>
                   <p className="cr-when">{[dates(e.start, e.end), e.location].filter(Boolean).join(", ")}</p>
                   <ul>{e.highlights.map((h, i) => <li key={i} className="pf-muted">{h}</li>)}</ul>
-                </div>
-              </Reveal>
+              </div>
             ))}
           </div>
         );

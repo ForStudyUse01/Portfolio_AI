@@ -19,7 +19,7 @@
 .pf .x-entry, .pf .x-what, .pf .x-project, .pf .x-project-text { min-width: 0; }
 .pf .x-when { color: var(--pf-muted); font-size: 0.9rem; }
 .pf .x-bullets { list-style: disc; padding-left: 1.1rem; margin-top: 0.4rem; }
-.pf .x-project-text { display: grid; gap: 0.7rem; align-content: start; }
+.pf .x-project-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; align-content: start; }
 .pf .x-projects { gap: calc(2rem * var(--pf-density, 1)); }
 .pf .x-contact li { font-size: 1.15rem; }
 
@@ -30,7 +30,7 @@
 .t-dossier .ds-side { --pf-bg: #101b2d; --pf-ink: #eef1f7; padding: 2rem 1.25rem; min-width: 0; }
 .t-dossier .ds-id { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 0.9rem; }
 .t-dossier .ds-id .pf-avatar { width: 6rem; height: 6rem; border-radius: 50%; }
-.t-dossier .ds-name { font-size: calc(2rem * var(--s, 1) * var(--ss, 1)); letter-spacing: -0.02em; }
+.t-dossier .ds-name { font-size: calc(min(2rem, 25rem / var(--pf-word, 1)) * var(--s, 1) * var(--ss, 1)); overflow-wrap: break-word; letter-spacing: -0.02em; }
 .t-dossier .ds-sub { font-size: calc(1.05rem * var(--s, 1) * var(--ss, 1)); color: var(--pf-muted); line-height: 1.45; }
 .t-dossier .ds-links { flex-direction: column; gap: 0.2rem; }
 .t-dossier .ds-nav { display: none; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--pf-line); }
@@ -72,7 +72,8 @@
 .t-timeline .x-project { --pf-bg: #ffffff; background: var(--pf-bg); border-radius: 12px; padding: 1.5rem; }
 .t-timeline .x-lede p { font-size: calc(1.35rem * var(--s, 1) * var(--ss, 1)); line-height: 1.5; }
 @container pf (min-width: 760px) {
-  .t-timeline { --tl-rail: 11rem; --tl-gap: 14rem; }
+  /* Set on the track: a container query cannot style the container itself. */
+  .t-timeline .tl-track { --tl-rail: 11rem; --tl-gap: 14rem; }
   /* Dates move to the other side of the rail. */
   .t-timeline .x-when { position: absolute; top: 0.15rem; right: calc(100% + 4.75rem); width: 9rem; text-align: right; }
 }
@@ -156,7 +157,7 @@
 .t-gallery .gl-work .x-project-text { padding-top: 1rem; }
 .t-gallery .gl-plate { --pf-bg: #0e1a30; --pf-ink: #eef1f7; display: grid; align-content: end; min-height: 28rem; padding: clamp(1.5rem, 4cqi, 2.75rem); }
 .t-gallery .gl-plate h3 { font-size: calc(clamp(3rem, 7cqi, 5.5rem) * var(--s, 1) * var(--ss, 1)); line-height: 0.95; overflow-wrap: break-word; }
-.t-gallery .gl-tone-1 { --pf-bg: #dbe2ec; --pf-ink: #0e1a30; }
+.t-gallery .gl-tone-1 { --pf-bg: #ffffff; --pf-ink: #0e1a30; }
 .t-gallery .gl-tone-2 { --pf-bg: #2b44e0; --pf-ink: #ffffff; }
 .t-gallery .x-entry { display: grid; gap: 0.2rem; text-align: center; }
 .t-gallery .x-entry .x-bullets { list-style: none; padding: 0; }
@@ -208,7 +209,7 @@
 .t-letter .lt-head { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; align-items: flex-start; gap: 1.25rem; }
 .t-letter .lt-head > div:first-child { flex: 1 1 16rem; min-width: 0; }
 .t-letter .lt-head .pf-avatar { width: 6rem; height: 7rem; }
-.t-letter .lt-name { font-size: calc(min(clamp(2.2rem, 6cqi, 3.4rem), 140cqi / var(--pf-word, 1)) * var(--s, 1) * var(--ss, 1)); letter-spacing: -0.02em; }
+.t-letter .lt-name { overflow-wrap: break-word; font-size: calc(min(clamp(2.2rem, 6cqi, 3.4rem), 140cqi / var(--pf-word, 1), 44rem / var(--pf-word, 1)) * var(--s, 1) * var(--ss, 1)); letter-spacing: -0.02em; }
 .t-letter .lt-sub { font-style: italic; font-size: calc(1.35rem * var(--s, 1) * var(--ss, 1)); line-height: 1.4; margin-top: 0.6rem; }
 .t-letter .lt-meta { margin-block: 1.25rem; padding-block: 0.75rem; border-block: 1px solid var(--pf-line); display: grid; gap: 0.25rem; }
 .t-letter .lt-section h2 { font-style: italic; margin-bottom: 0.75rem; }

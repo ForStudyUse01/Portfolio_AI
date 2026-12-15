@@ -17,7 +17,7 @@ export function Timeline({ ctx }: TemplateProps) {
             </div>
           </header>
         ) : (
-          <SectionBlock key={s.id} ctx={ctx} s={s} className="tl-section" wrap={false} />
+          <SectionBlock key={s.id} ctx={ctx} s={s} className="tl-section" wrap={false} fold />
         ),
       )}
     </div>

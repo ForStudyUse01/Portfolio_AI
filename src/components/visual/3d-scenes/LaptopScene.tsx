@@ -130,13 +130,18 @@ function Laptop({ still, onReady, title, subtitle }: Props) {
     return () => host.removeEventListener("pointermove", move);
   }, [element, still]);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     if (!rig.current || still) return;
     // A small turn that follows the pointer and the scroll position. No idle spinning.
     const box = element.getBoundingClientRect();
     const scrolled = Math.min(Math.max(-box.top / Math.max(box.height, 1), 0), 1);
     const target = -0.42 + pointer.current * 0.28 + scrolled * 0.35;
-    rig.current.rotation.y += (target - rig.current.rotation.y) * (1 - Math.exp(-delta * 3));
+    const ease = 1 - Math.exp(-delta * 3);
+    rig.current.rotation.y += (target - rig.current.rotation.y) * ease;
+    // As the page moves on, the camera rises and pulls back, looking down at the laptop.
+    camera.position.y += (1.8 + scrolled * 1.5 - camera.position.y) * ease;
+    camera.position.z += (6.4 + scrolled * 0.9 - camera.position.z) * ease;
+    camera.lookAt(0, -0.2, 0);
   });
 
   return (

@@ -9,9 +9,12 @@ import { ProjectCard, SectionBlock, type ProjectRenderer } from "./sections";
 export function Gallery({ ctx }: TemplateProps) {
   const zoom = animated(ctx);
 
+  const works = ctx.doc.projects.filter((p) => p.visible);
+
   const project: ProjectRenderer = (p, i) => (
     <ProjectCard
       key={p.id}
+      id={`work-${p.id}`}
       ctx={ctx}
       p={p}
       className={p.imageUrl ? "gl-work" : `gl-work gl-plate gl-tone-${i % 3} x-tone`}
@@ -43,7 +46,26 @@ export function Gallery({ ctx }: TemplateProps) {
             </div>
           </header>
         ) : (
-          <SectionBlock key={s.id} ctx={ctx} s={s} className={`gl-section gl-${s.type}`} project={project} />
+          <SectionBlock
+            key={s.id}
+            ctx={ctx}
+            s={s}
+            className={`gl-section gl-${s.type}`}
+            project={project}
+            lead={
+              s.type === "projects" && works.length > 2 ? (
+                <nav className="gl-strip" aria-label="Works">
+                  <ol>
+                    {works.map((p) => (
+                      <li key={p.id}>
+                        <a href={`#work-${p.id}`}>{p.title}</a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              ) : undefined
+            }
+          />
         ),
       )}
     </>

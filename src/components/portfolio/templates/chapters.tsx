@@ -1,15 +1,9 @@
-import { Reveal } from "@/components/visual/animations/Reveal";
-import { animated, Avatar, ContactLinks, el, HeroButton, HeroText, visibleSections, type TemplateProps } from "../shared";
-import { ProjectCard, SectionBlock, type ProjectRenderer } from "./sections";
+import { Avatar, ContactLinks, el, HeroButton, HeroText, visibleSections, type TemplateProps } from "../shared";
+import { SectionNav } from "../extras";
+import { SectionBlock } from "./sections";
 
 /** Full-Screen Chapters: each section fills its own panel, alternating in colour. */
 export function Chapters({ ctx }: TemplateProps) {
-  const move = animated(ctx);
-  const project: ProjectRenderer = (p) => (
-    <Reveal key={p.id} on={move}>
-      <ProjectCard ctx={ctx} p={p} />
-    </Reveal>
-  );
   let panel = 0;
 
   return (
@@ -26,6 +20,7 @@ export function Chapters({ ctx }: TemplateProps) {
                   <HeroButton ctx={ctx} />
                   <ContactLinks ctx={ctx} />
                 </div>
+                <SectionNav ctx={ctx} className="pf-nav ch-index" />
               </div>
             </header>
           );
@@ -33,7 +28,17 @@ export function Chapters({ ctx }: TemplateProps) {
         // White, cobalt, navy, repeating after the navy opening panel.
         panel += 1;
         return (
-          <SectionBlock key={s.id} ctx={ctx} s={s} project={project} className={`ch-panel ch-tone-${panel % 3} x-tone`} />
+          <SectionBlock
+            key={s.id}
+            ctx={ctx}
+            s={s}
+            className={`ch-panel ch-tone-${panel % 3} x-tone`}
+            lead={
+              <p className="ch-number" aria-hidden>
+                {String(panel).padStart(2, "0")}
+              </p>
+            }
+          />
         );
       })}
     </>

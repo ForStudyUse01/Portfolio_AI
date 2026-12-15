@@ -1,15 +1,13 @@
 import type { ReactNode } from "react";
 import type { Section } from "@/lib/portfolio/schema";
-import { Reveal } from "@/components/visual/animations/Reveal";
 import {
-  animated, Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
+  Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
   visibleSections, type TemplateProps,
 } from "../shared";
 
 /** Premium Editorial: a large serif masthead, an asymmetric grid and space. No decoration. */
 export function Swiss({ ctx }: TemplateProps) {
   const { doc } = ctx;
-  const move = animated(ctx);
 
   const row = (id: string, key: string, aside: string, children: ReactNode) => (
     <div key={key} {...el(ctx, id, "pf-card sw-row")}>
@@ -42,8 +40,7 @@ export function Swiss({ ctx }: TemplateProps) {
         return (
           <div className="pf-grid sw-projects">
             {doc.projects.filter((p) => p.visible).map((p) => (
-              <Reveal key={p.id} on={move}>
-                <article {...el(ctx, `project.${p.id}`, `pf-card sw-project${p.imageUrl ? " has-image" : ""}`)}>
+              <article key={p.id} {...el(ctx, `project.${p.id}`, `pf-card sw-project${p.imageUrl ? " has-image" : ""}`)}>
                   {p.imageUrl && <img className="pf-shot" src={p.imageUrl} alt="" />}
                   <div className="sw-project-text">
                     <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
@@ -51,8 +48,7 @@ export function Swiss({ ctx }: TemplateProps) {
                     <Tech items={p.tech} />
                     <ProjectLinks url={p.url} repoUrl={p.repoUrl} />
                   </div>
-                </article>
-              </Reveal>
+              </article>
             ))}
           </div>
         );

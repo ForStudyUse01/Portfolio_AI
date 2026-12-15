@@ -29,6 +29,8 @@
 
 .pf h2 { font-size: calc(var(--pf-h2, 2rem) * var(--s, 1) * var(--ss, 1)); }
 .pf h3 { font-size: calc(var(--pf-h3, 1.25rem) * var(--s, 1) * var(--ss, 1)); }
+/* A very long project or role name that has to wrap gets a hyphen at the break. */
+.pf h3 { hyphens: auto; hyphenate-limit-chars: 16; }
 .pf p, .pf li { font-size: calc(1rem * var(--s, 1) * var(--ss, 1)); }
 .pf li { --s: 1; }
 

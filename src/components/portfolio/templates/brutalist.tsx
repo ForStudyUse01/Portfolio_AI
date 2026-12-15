@@ -1,9 +1,11 @@
+import { Fragment } from "react";
 import type { Section } from "@/lib/portfolio/schema";
 import { AnimatedSpan, Terminal, TypingAnimation } from "@/components/visual/hero/terminal";
 import {
   animated, Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
   visibleSections, type TemplateProps,
 } from "../shared";
+import { SectionNav } from "../extras";
 
 /**
  * A short shell session built only from what the page already shows. Hidden
@@ -150,7 +152,7 @@ export function Brutalist({ ctx }: TemplateProps) {
 
   return (
     <>
-      {visibleSections(ctx).map((s) =>
+      {visibleSections(ctx).map((s, n) =>
         s.type === "hero" ? (
           <header key={s.id} {...el(ctx, s.id, "pf-section br-hero")}>
             <div className="pf-wrap br-hero-grid">
@@ -164,13 +166,16 @@ export function Brutalist({ ctx }: TemplateProps) {
             </div>
           </header>
         ) : (
-          <section key={s.id} id={s.type} {...el(ctx, s.id, "pf-section br-section")}>
-            <div className="pf-wrap">
-              <h2 {...el(ctx, `${s.id}.title`, "br-title")}>{s.title}</h2>
-              {body(s)}
-              <EmptyHint ctx={ctx} section={s} />
-            </div>
-          </section>
+          <Fragment key={s.id}>
+            {n === 1 && <SectionNav ctx={ctx} className="pf-nav br-nav" />}
+            <section id={s.type} {...el(ctx, s.id, "pf-section br-section")}>
+              <div className="pf-wrap">
+                <h2 {...el(ctx, `${s.id}.title`, "br-title")}>{s.title}</h2>
+                {body(s)}
+                <EmptyHint ctx={ctx} section={s} />
+              </div>
+            </section>
+          </Fragment>
         ),
       )}
     </>

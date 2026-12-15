@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { RECIPES } from "@/components/portfolio/motion/recipes";
 import { PortfolioView } from "@/components/portfolio/PortfolioView";
 import { buildPublicSnapshot } from "@/lib/portfolio/publish";
 import { samplePortfolio } from "@/lib/portfolio/sample";
@@ -23,6 +24,18 @@ describe.each(TEMPLATE_IDS)("%s template", (id) => {
     }
   });
 
+  it("is readable before any script runs", () => {
+    const html = renderToStaticMarkup(<PortfolioView doc={doc} />);
+    // The motion engine hides content only in a browser that can also show it again.
+    expect(html).not.toContain("data-m=");
+    expect(html).not.toContain("data-live");
+    expect(RECIPES[id].reveal.length).toBeGreaterThan(0);
+  });
+
+  it("leaves scroll motion out of pictures of the page", () => {
+    expect(renderToStaticMarkup(<PortfolioView doc={doc} still />)).not.toContain("pf-chrome");
+  });
+
   it("escapes text and omits hidden content", () => {
     const hostile = {
       ...doc,
@@ -33,4 +46,9 @@ describe.each(TEMPLATE_IDS)("%s template", (id) => {
     expect(html).not.toContain("<img src=x");
     expect(html).not.toContain("Northwind Pay");
   });
+});
+
+it("gives every template its own scroll motion", () => {
+  const shapes = TEMPLATE_IDS.map((id) => JSON.stringify(RECIPES[id]));
+  expect(new Set(shapes).size).toBe(TEMPLATE_IDS.length);
 });
