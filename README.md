@@ -167,6 +167,28 @@ import, AI editing or publishing there. `.github/workflows/pages.yml` rebuilds i
 `main`; the repository's Pages source must be **GitHub Actions**. To build it locally, run
 `npm run preview:build` (output in `.preview/out`).
 
+## Deploying for free (Vercel and Supabase)
+
+Both free plans need no card. Vercel's Hobby plan is for personal, non-commercial use only.
+
+1. Create a Supabase project and apply the migrations (see "Supabase"). To paste them all into the
+   SQL editor at once, from PowerShell:
+
+   ```powershell
+   Get-Content supabase/migrations/*.sql -Raw -Encoding UTF8 | Set-Clipboard
+   ```
+
+2. At <https://vercel.com/new>, sign in with GitHub and import this repository.
+3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and
+   `SUPABASE_SERVICE_ROLE_KEY`, then deploy.
+4. Set `NEXT_PUBLIC_APP_URL` to the address Vercel gave you and redeploy.
+5. In Supabase, set the Site URL to that address and allow `https://your-app.vercel.app/auth/**`.
+
+`vercel.json` calls `/api/keep-alive` once a day, because Supabase pauses free projects after a week
+without activity. Supabase's built-in mailer delivers only to your own team's addresses, so public
+sign-up needs your own SMTP provider or Google sign-in. AI editing stays off until the
+`MODEL_*` variables point at a model.
+
 ## Deploying to Cloudflare Workers
 
 > GitHub Pages cannot host the app itself: it needs server code.
