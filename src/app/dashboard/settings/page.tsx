@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isLocalDatabase } from "@/lib/env";
 import { requireUser } from "@/lib/session";
 import { SettingsForms } from "./SettingsForms";
 
@@ -12,6 +13,7 @@ export default async function Settings() {
   ]);
   return (
     <SettingsForms
+      local={isLocalDatabase()}
       email={user.email ?? ""}
       username={profile.data?.username ?? ""}
       displayName={profile.data?.display_name ?? ""}

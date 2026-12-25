@@ -224,7 +224,7 @@ export function Assistant({
         }}
       >
         {aiNote === "unavailable" ? (
-          <p className="text-sm text-muted">No AI model is connected, so the assistant is off. Manual editing still works. Set MODEL_PROVIDER to turn it on.</p>
+          <p className="text-sm text-muted">The AI assistant is not set up on this site. You can still change everything by hand.</p>
         ) : (
           <>
             <div className="mb-2 flex flex-wrap gap-1.5">

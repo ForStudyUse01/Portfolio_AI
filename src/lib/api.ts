@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { z } from "zod";
-import { isSupabaseConfigured } from "@/lib/env";
+import { hasDatabase } from "@/lib/env";
 import { logSecurityEvent } from "@/lib/security/events";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { isSameOrigin } from "@/lib/security/request";
@@ -41,7 +41,7 @@ export function authedRoute<S extends z.ZodType = z.ZodUndefined>(
 ) {
   return async (request: Request): Promise<Response> => {
     try {
-      if (!isSupabaseConfigured()) throw new ApiError(503, "The database is not configured yet.", "not_configured");
+      if (!hasDatabase()) throw new ApiError(503, "The database is not configured yet.", "not_configured");
       if (request.method !== "GET" && !isSameOrigin(request)) {
         await logSecurityEvent("csrf_blocked", null, { path: new URL(request.url).pathname });
         throw new ApiError(403, "This request did not come from the app.", "bad_origin");

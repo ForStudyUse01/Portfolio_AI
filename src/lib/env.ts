@@ -6,7 +6,18 @@ export const publicEnv = {
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
 };
 
-export const isSupabaseConfigured = () => !!(publicEnv.supabaseUrl && publicEnv.supabaseAnonKey);
+const hasSupabase = () => !!(publicEnv.supabaseUrl && publicEnv.supabaseAnonKey);
+
+/**
+ * The built-in database (src/lib/local): on when asked for, and in development when
+ * Supabase is not set up. Production has to ask, because serverless hosts cannot keep files.
+ */
+export const isLocalDatabase = () =>
+  process.env.LOCAL_DATABASE === "true" || (process.env.NODE_ENV === "development" && !hasSupabase());
+
+export const hasDatabase = () => isLocalDatabase() || hasSupabase();
+
+export const SESSION_COOKIE = "ys_session";
 
 export function githubConfig() {
   const config = {

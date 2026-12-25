@@ -156,6 +156,7 @@
 .t-creative .cr-panel p { max-width: 54ch; font-size: calc(1.1rem * var(--s, 1) * var(--ss, 1)); }
 .t-creative .cr-panel .pf-project-links { font-size: 1.05rem; gap: 1.5rem; }
 .t-creative .cr-shot { min-width: 0; border-radius: 12px; overflow: hidden; }
+.t-creative .cr-panel .pf-cover { margin: 0; border-radius: 12px; aspect-ratio: 4 / 3; min-width: 0; }
 .t-creative .cr-shot img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 .t-creative .cr-skills { gap: 0; }
 .t-creative .cr-skill { display: grid; gap: 0.5rem 2rem; padding-block: 1.25rem; border-top: 1px solid var(--pf-line); }

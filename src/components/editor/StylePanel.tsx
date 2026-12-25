@@ -26,7 +26,7 @@ function Colour({ label, value, onChange }: { label: string; value: string | nul
           aria-label={label}
           value={value ?? "#888888"}
           onChange={(e) => onChange(e.target.value)}
-          className="h-8 w-10 cursor-pointer rounded-control border border-line bg-surface"
+          className={`h-8 w-10 cursor-pointer rounded-control border border-line bg-surface ${value ? "" : "opacity-40"}`}
         />
       </span>
     </div>

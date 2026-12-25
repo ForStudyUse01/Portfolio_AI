@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
-import { githubConfig, isSupabaseConfigured, publicEnv } from "@/lib/env";
+import { githubConfig, hasDatabase, publicEnv } from "@/lib/env";
 import { GitHubError, verifyState } from "@/lib/github/app";
 import { linkInstallations } from "@/lib/github/service";
 import { createSupabaseServer } from "@/lib/supabase/server";
@@ -8,7 +8,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 const back = (status: string) => NextResponse.redirect(new URL(`/dashboard/github?status=${status}`, publicEnv.appUrl));
 
 export async function GET(request: NextRequest) {
-  if (!isSupabaseConfigured() || !githubConfig().configured) return back("not_configured");
+  if (!hasDatabase() || !githubConfig().configured) return back("not_configured");
   const supabase = await createSupabaseServer();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return NextResponse.redirect(new URL("/login?next=/dashboard/github", publicEnv.appUrl));

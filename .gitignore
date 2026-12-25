@@ -6,6 +6,8 @@ node_modules/
 coverage/
 .vitest/
 *.tsbuildinfo
+# The built-in database: accounts and uploads
+.data/
 next-env.d.ts
 
 # Secrets never belong in git

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isLocalDatabase, SESSION_COOKIE } from "@/lib/env";
 
 // Kept as `middleware` (edge runtime): the Cloudflare adapter runs it on Workers.
 
@@ -34,8 +35,18 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPrivate = path.startsWith("/dashboard") || path.startsWith("/preview");
 
-  // Public portfolios never touch the visitor's session.
-  if (url && key && !path.startsWith("/u/")) {
+  const loginRedirect = () => {
+    const login = new URL("/login", request.url);
+    login.searchParams.set("next", path);
+    return NextResponse.redirect(login);
+  };
+
+  if (isLocalDatabase()) {
+    // The edge runtime cannot open the database, so this only turns away visitors with no
+    // cookie at all. requireUser() and authedRoute() check the session itself.
+    if (isPrivate && !request.cookies.has(SESSION_COOKIE)) return loginRedirect();
+  } else if (url && key && !path.startsWith("/u/")) {
+    // Public portfolios never touch the visitor's session.
     const supabase = createServerClient(url, key, {
       cookieOptions: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" },
       cookies: {
@@ -50,11 +61,7 @@ export async function middleware(request: NextRequest) {
     });
     // getUser() verifies the token with Supabase and refreshes it when needed.
     const { data } = await supabase.auth.getUser();
-    if (isPrivate && !data.user) {
-      const login = new URL("/login", request.url);
-      login.searchParams.set("next", path);
-      return NextResponse.redirect(login);
-    }
+    if (isPrivate && !data.user) return loginRedirect();
   } else if (isPrivate) {
     return NextResponse.redirect(new URL("/setup", request.url));
   }

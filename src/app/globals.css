@@ -1,34 +1,37 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. Cool paper, navy ink, one cobalt for actions and selection.
- * Highlighter yellow has exactly one meaning: "the AI changed this".
+ * Design tokens. A film title sequence: solid cards in cobalt, night and mist, extended display type,
+ * square frames. Highlighter yellow has exactly one meaning: "the AI changed this".
  */
 @theme {
-  --color-paper: #f3f5f4;
+  --color-paper: #eef1f2;
   --color-surface: #ffffff;
-  --color-sunken: #e9edec;
-  --color-ink: #101b2d;
-  --color-muted: #546074;
-  --color-line: #d4dae0;
-  --color-line-strong: #aab3bf;
+  --color-sunken: #e3e8ea;
+  --color-ink: #0c1530;
+  --color-muted: #4d5871;
+  --color-line: #cfd6de;
+  --color-line-strong: #9aa4b5;
   --color-cobalt: #2b44e0;
   --color-cobalt-deep: #1d30ab;
-  --color-cobalt-wash: #e8ebfd;
+  --color-cobalt-wash: #e6e9fd;
+  --color-night: #080f24;
+  --color-night-muted: #a9b4d0;
   --color-highlight: #ffe566;
   --color-danger: #b3261e;
   --color-danger-wash: #fbeae9;
   --color-success: #17673f;
   --color-success-wash: #e4f2ea;
 
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anybody), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
 
-  --text-hero: clamp(2.75rem, 1.4rem + 5vw, 5.25rem);
+  --text-hero: clamp(2.5rem, 1.2rem + 5vw, 6rem);
+  --text-scene: clamp(2rem, 1.2rem + 3vw, 3.75rem);
   --text-title: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
 
-  --radius-control: 6px;
-  --radius-panel: 12px;
+  --radius-control: 2px;
+  --radius-panel: 4px;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -54,6 +57,11 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    accent-color: var(--color-cobalt);
+    caret-color: var(--color-cobalt);
+  }
+  html {
+    scrollbar-color: var(--color-line-strong) var(--color-paper);
   }
   h1,
   h2,
@@ -83,6 +91,98 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ── Title cards ────────────────────────────────────────────────── */
+/* Extended cut of the display face, for page and scene titles. */
+.title-type {
+  font-family: var(--font-display);
+  font-stretch: 140%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+/* On a cobalt or night card the focus ring and caret turn light. */
+.on-dark {
+  color: #fff;
+  caret-color: #fff;
+}
+.on-dark :focus-visible {
+  outline-color: #fff;
+}
+/* The one opening move: titles arrive narrow and widen. Text stays readable without it. */
+@media (prefers-reduced-motion: no-preference) {
+  .title-in {
+    animation: title-in 900ms var(--ease-out-soft) both;
+  }
+  .title-in-late {
+    animation: title-rise 700ms 250ms var(--ease-out-soft) both;
+  }
+  /* Each letter of the visitor's name rises into the card, and lifts under a mouse. */
+  .title-letter {
+    animation: letter-in 700ms var(--ease-out-soft) both;
+  }
+  /* Scroll-linked, where the browser can do it in CSS. Elsewhere the content simply sits there. */
+  @supports (animation-timeline: view()) {
+    .rise-on-view {
+      animation: rise-on-view linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+    .stretch-on-view {
+      animation: stretch-on-view linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+  /* A thin bar that tracks real scroll position, where the browser can do it in CSS. */
+  @supports (animation-timeline: scroll()) {
+    .reel-progress {
+      animation: reel linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+.title-letter {
+  display: inline-block;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .title-letter {
+    transition: translate 200ms var(--ease-out-soft);
+  }
+  .title-letter:hover {
+    translate: 0 -0.12em;
+  }
+}
+@keyframes letter-in {
+  from { transform: translateY(105%); }
+}
+@keyframes rise-on-view {
+  from { opacity: 0; transform: translateY(3rem); }
+}
+@keyframes stretch-on-view {
+  from { font-stretch: 50%; }
+  to { font-stretch: 150%; }
+}
+@keyframes title-in {
+  from { font-stretch: 55%; opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes title-rise {
+  from { transform: translateY(1rem); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.reel-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: 3px;
+  background: var(--color-cobalt);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+@keyframes reel {
+  to { transform: scaleX(1); }
 }
 
 /* ── Editor selection ───────────────────────────────────────────── */

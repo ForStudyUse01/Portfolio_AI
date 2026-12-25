@@ -30,6 +30,8 @@ export interface EditorProps {
   aiNote: string | null;
   confirmBroad: boolean;
   initialInstruction?: string;
+  /** Open straight on an editing tab, for "Edit details" links. */
+  initialTab?: LeftTab;
   playground?: boolean;
 }
 
@@ -50,8 +52,8 @@ export function Editor(props: EditorProps) {
   const [selectMode, setSelectMode] = useState(true);
   const [selected, setSelected] = useState<string | null>(null);
   const [device, setDevice] = useState<Device>("desktop");
-  const [tab, setTab] = useState<LeftTab>("sections");
-  const [pane, setPane] = useState<Pane>("preview");
+  const [tab, setTab] = useState<LeftTab>(props.initialTab ?? "sections");
+  const [pane, setPane] = useState<Pane>(props.initialTab ? "edit" : "preview");
   const [proposal, setProposal] = useState<(Proposal & { instruction: string; target: string | null }) | null>(null);
   const [showing, setShowing] = useState<"before" | "after">("after");
   const [busy, setBusy] = useState(false);

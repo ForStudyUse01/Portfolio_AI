@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, FileUp, Loader2, Trash2 } from "lucide-react";
+import { Check, FileUp, Loader2, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -43,7 +43,7 @@ function upload(file: File, onProgress: (percent: number) => void): Promise<{ id
   });
 }
 
-export function ResumeFlow({ initial, aiAvailable, aiNote }: { initial: ResumeState | null; aiAvailable: boolean; aiNote: string | null }) {
+export function ResumeFlow({ initial, aiNote }: { initial: ResumeState | null; aiNote: string | null }) {
   const router = useRouter();
   const [resume, setResume] = useState(initial);
   const [progress, setProgress] = useState<number | null>(null);
@@ -78,7 +78,7 @@ export function ResumeFlow({ initial, aiAvailable, aiNote }: { initial: ResumeSt
       const saved = await upload(file, setProgress);
       setProgress(null);
       setResume({ id: saved.id, fileName: saved.file_name, status: "uploaded", error: null, extraction: null });
-      if (aiAvailable) await process(saved.id, saved.file_name);
+      await process(saved.id, saved.file_name);
     } catch (cause) {
       setProgress(null);
       setError(message(cause));
@@ -119,8 +119,20 @@ export function ResumeFlow({ initial, aiAvailable, aiNote }: { initial: ResumeSt
   ] as const;
 
   return (
-    <div className="mx-auto w-full max-w-3xl p-4 sm:p-8">
-      <PageHeader title="Resume" body="PDF or DOCX, up to 5 MB. Nothing reaches your portfolio until you have checked it." />
+    <div className="mx-auto w-full max-w-5xl p-4 sm:p-8 [&>*]:max-w-3xl">
+      <PageHeader
+        title="Resume"
+        body="PDF or DOCX, up to 5 MB. Nothing reaches your portfolio until you have checked it."
+        actions={
+          resume?.status !== "applied" && (
+            <Button asChild variant="secondary">
+              <Link href="/dashboard/editor?tab=content">
+                <Pencil /> Edit details
+              </Link>
+            </Button>
+          )
+        }
+      />
       {aiNote && <Notice tone="warning" className="mb-4">{aiNote}</Notice>}
       <ol className="mb-4 flex flex-wrap gap-4 text-sm">
         {steps.map(([label, done], i) => (
@@ -175,7 +187,7 @@ export function ResumeFlow({ initial, aiAvailable, aiNote }: { initial: ResumeSt
           </span>
           <span className="flex gap-2">
             {(resume.status === "uploaded" || resume.status === "failed" || resume.status === "processing") && (
-              <Button size="sm" disabled={busy || !aiAvailable} onClick={() => process(resume.id, resume.fileName)}>
+              <Button size="sm" disabled={busy} onClick={() => process(resume.id, resume.fileName)}>
                 Process
               </Button>
             )}
@@ -187,9 +199,22 @@ export function ResumeFlow({ initial, aiAvailable, aiNote }: { initial: ResumeSt
       )}
 
       {resume?.status === "applied" && (
-        <Notice tone="success" className="mt-4">
-          Your details are in the portfolio. <Link href="/dashboard/editor" className="underline">Open the editor</Link>
-        </Notice>
+        <Panel className="mt-4 flex flex-wrap items-center justify-between gap-3 p-4">
+          <p className="text-sm">
+            <strong className="block">Your details are in the portfolio.</strong>
+            <span className="text-muted">Change any of them, or add more, whenever you like.</span>
+          </p>
+          <span className="flex flex-wrap gap-2">
+            <Button asChild>
+              <Link href="/dashboard/editor?tab=content">
+                <Pencil /> Edit details
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/dashboard/portfolio">View portfolio</Link>
+            </Button>
+          </span>
+        </Panel>
       )}
 
       {resume?.status === "review" && resume.extraction && (

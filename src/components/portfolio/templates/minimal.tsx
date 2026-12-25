@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import type { Project, Section } from "@/lib/portfolio/schema";
 import { Safari } from "@/components/visual/illustrations/safari";
 import {
-  Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
+  Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectCover, ProjectLinks, role, Tech,
   visibleSections, type TemplateProps,
 } from "../shared";
 import { SectionNav } from "../extras";
@@ -60,7 +60,7 @@ export function Minimal({ ctx }: TemplateProps) {
           <div className="pf-grid mn-projects">
             {doc.projects.filter((p) => p.visible).map((p) => (
               <article key={p.id} {...el(ctx, `project.${p.id}`, "pf-card mn-project")}>
-                {p.imageUrl && <Safari className="mn-frame" url={host(p)} imageSrc={p.imageUrl} />}
+                {p.imageUrl ? <Safari className="mn-frame" url={host(p)} imageSrc={p.imageUrl} /> : <ProjectCover title={p.title} />}
                 <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
                 <p {...el(ctx, `project.${p.id}.description`, "pf-muted")}>{p.description}</p>
                 <Tech items={p.tech} />

@@ -29,10 +29,10 @@ export function Nav({ email }: { email: string }) {
   const compact = path === "/dashboard/editor";
 
   return (
-    <div className={cn("border-b border-line bg-surface lg:flex lg:h-screen lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r", compact ? "lg:w-14" : "lg:w-60")}>
+    <div className={cn("on-dark bg-night lg:flex lg:h-screen lg:shrink-0 lg:flex-col", compact ? "lg:w-14" : "lg:w-60")}>
       <div className="flex h-14 items-center justify-between px-4">
         <span className={cn(compact && "lg:hidden")}>
-          <Logo href="/dashboard" />
+          <Logo href="/dashboard" light />
         </span>
         <button type="button" className="p-2 lg:hidden" aria-expanded={open} aria-label="Menu" onClick={() => setOpen((v) => !v)}>
           <Menu className="size-5" />
@@ -46,15 +46,15 @@ export function Nav({ email }: { email: string }) {
             onClick={() => setOpen(false)}
             aria-current={path === href ? "page" : undefined}
             title={compact ? label : undefined}
-            className={cn("flex items-center gap-3 rounded-control px-3 py-2 text-sm", path === href ? "bg-cobalt-wash font-semibold text-cobalt-deep" : "hover:bg-sunken")}
+            className={cn("flex items-center gap-3 rounded-control px-3 py-2 text-sm", path === href ? "bg-cobalt font-semibold" : "text-night-muted hover:bg-white/10 hover:text-white")}
           >
             <Icon className="size-4 shrink-0" aria-hidden />
             <span className={cn(compact && "lg:sr-only")}>{label}</span>
           </Link>
         ))}
-        <form action={logOut} className="mt-auto border-t border-line pt-2">
-          <p className={cn("truncate px-3 py-1 text-xs text-muted", compact && "lg:hidden")}>{email}</p>
-          <button type="submit" className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-sm hover:bg-sunken">
+        <form action={logOut} className="mt-auto border-t border-white/15 pt-2">
+          <p className={cn("truncate px-3 py-1 text-xs text-night-muted", compact && "lg:hidden")}>{email}</p>
+          <button type="submit" className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-sm text-night-muted hover:bg-white/10 hover:text-white">
             <LogOut className="size-4 shrink-0" aria-hidden />
             <span className={cn(compact && "lg:sr-only")}>Log out</span>
           </button>

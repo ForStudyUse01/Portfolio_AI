@@ -1,7 +1,7 @@
 import type { Section } from "@/lib/portfolio/schema";
 import { LaptopStage } from "@/components/visual/3d-scenes/LaptopStage";
 import {
-  Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
+  Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectCover, ProjectLinks, role, Tech,
   visibleSections, type TemplateProps,
 } from "../shared";
 
@@ -39,7 +39,7 @@ export function Obsidian({ ctx }: TemplateProps) {
           <div className="pf-grid ob-projects">
             {doc.projects.filter((p) => p.visible).map((p) => (
               <article key={p.id} {...el(ctx, `project.${p.id}`, "pf-card ob-plate ob-project")}>
-                  {p.imageUrl && <img className="pf-shot" src={p.imageUrl} alt="" />}
+                  {p.imageUrl ? <img className="pf-shot" src={p.imageUrl} alt="" /> : <ProjectCover title={p.title} />}
                   <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
                   <p {...el(ctx, `project.${p.id}.description`, "pf-muted")}>{p.description}</p>
                   <Tech items={p.tech} />

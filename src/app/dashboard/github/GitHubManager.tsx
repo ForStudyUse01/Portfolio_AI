@@ -33,7 +33,7 @@ const STATUS: Record<string, [("success" | "warning" | "danger"), string]> = {
   bad_state: ["danger", "That GitHub link expired or did not start here. Connect again from this page."],
   forbidden: ["danger", "Your GitHub account does not have access to that installation."],
   failed: ["danger", "Connecting to GitHub failed. Try again."],
-  not_configured: ["danger", "GitHub is not configured on this deployment."],
+  not_configured: ["danger", "GitHub is not set up on this site."],
 };
 
 function Consent({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
@@ -149,7 +149,7 @@ export function GitHubManager({ status }: { status?: string }) {
   const notice = status ? STATUS[status] : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-4xl p-4 sm:p-8">
+    <div className="mx-auto w-full max-w-5xl p-4 sm:p-8 [&>*]:max-w-4xl">
       <PageHeader
         title="GitHub Integration"
         body="Find your strongest work and choose which projects appear on your portfolio."
@@ -159,7 +159,15 @@ export function GitHubManager({ status }: { status?: string }) {
       {error && <Notice tone="danger" className="mb-4">{error}</Notice>}
       {!data && !error && <p role="status" className="text-muted">Loading your GitHub connection…</p>}
       {data && !data.configured && (
-        <Notice tone="warning">GitHub is not configured on this deployment. The README explains how to register the GitHub App.</Notice>
+        <EmptyState
+          title="GitHub import is not set up on this site"
+          body="You can still add your projects by hand, with links and pictures."
+          action={
+            <Button asChild>
+              <Link href="/dashboard/editor?tab=content">Add projects</Link>
+            </Button>
+          }
+        />
       )}
       {data?.configured && !connected && (
         <EmptyState title="GitHub is not connected" body="Connect with read-only access. You decide whether to share all repositories or only some." action={<Button onClick={() => setConsent(true)}>Connect GitHub</Button>} />

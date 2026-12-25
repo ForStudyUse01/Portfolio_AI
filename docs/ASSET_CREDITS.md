@@ -72,7 +72,7 @@ the copyright lines and license text are in
 ## Fonts
 
 Served from this app after `next/font` downloads them at build time. All are under the SIL Open Font
-License: Bricolage Grotesque, Instrument Sans, Newsreader, Manrope, Syne, IBM Plex Sans, JetBrains
+License: Anybody and Schibsted Grotesk (the app itself), Bricolage Grotesque, Instrument Sans, Newsreader, Manrope, Syne, IBM Plex Sans, JetBrains
 Mono, Space Grotesk, Fraunces, Archivo, Instrument Serif, Source Serif 4 and Barlow Semi Condensed.
 
 ## Reviewed and not used

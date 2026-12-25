@@ -30,7 +30,7 @@ export function ScaledPreview({
   }, [width]);
 
   return (
-    <div ref={box} className={cn("relative overflow-hidden", className)} style={{ height }} role="img" aria-label={label}>
+    <div ref={box} className={cn("relative overflow-hidden", className, scale === 0 && "animate-pulse bg-sunken")} style={{ height }} role="img" aria-label={label}>
       {scale > 0 && (
         <div
           inert

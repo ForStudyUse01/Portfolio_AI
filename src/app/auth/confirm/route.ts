@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isSupabaseConfigured, publicEnv } from "@/lib/env";
+import { hasDatabase, publicEnv } from "@/lib/env";
 import { safeNextPath } from "@/lib/security/request";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const tokenHash = params.get("token_hash");
   const type = TYPES.find((t) => t === params.get("type"));
   const next = safeNextPath(params.get("next"), type === "recovery" ? "/reset-password" : "/dashboard");
-  if (tokenHash && type && isSupabaseConfigured()) {
+  if (tokenHash && type && hasDatabase()) {
     const supabase = await createSupabaseServer();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) return NextResponse.redirect(new URL(next, publicEnv.appUrl));

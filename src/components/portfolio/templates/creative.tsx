@@ -3,7 +3,7 @@ import type { Section } from "@/lib/portfolio/schema";
 import { Marquee } from "@/components/visual/animations/marquee";
 import { Lens } from "@/components/visual/interactions/lens";
 import {
-  animated, Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectLinks, role, Tech,
+  animated, Avatar, ContactLinks, dates, el, EmptyHint, HeroButton, HeroText, Paragraphs, ProjectCover, ProjectLinks, role, Tech,
   visibleSections, type TemplateProps,
 } from "../shared";
 
@@ -55,7 +55,7 @@ export function Creative({ ctx }: TemplateProps) {
             {doc.projects.filter((p) => p.visible).map((p, i) => (
               <article
                 key={p.id}
-                {...el(ctx, `project.${p.id}`, `pf-card cr-panel cr-tone-${i % 3}${p.imageUrl ? " has-image" : ""}`)}
+                {...el(ctx, `project.${p.id}`, `pf-card cr-panel cr-tone-${i % 3} has-image`)}
                 data-stack={Math.min(i, 4)}
               >
                 <div className="cr-panel-text">
@@ -64,7 +64,7 @@ export function Creative({ ctx }: TemplateProps) {
                   <Tech items={p.tech} />
                   <ProjectLinks url={p.url} repoUrl={p.repoUrl} />
                 </div>
-                {p.imageUrl && shot(p.imageUrl, p.title)}
+                {p.imageUrl ? shot(p.imageUrl, p.title) : <ProjectCover title={p.title} />}
               </article>
             ))}
           </div>

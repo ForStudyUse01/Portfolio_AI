@@ -82,9 +82,9 @@ export interface CompletionItem {
 /** Drives the dashboard "completion" panel. */
 export function completionChecklist(doc: PortfolioDoc): CompletionItem[] {
   return [
-    { label: "Add your name", done: !!doc.profile.name.trim(), href: "/dashboard/editor" },
-    { label: "Write a headline", done: !!doc.profile.headline.trim(), href: "/dashboard/editor" },
-    { label: "Describe yourself", done: !!(doc.profile.about.trim() || doc.profile.intro.trim()), href: "/dashboard/editor" },
+    { label: "Add your name", done: !!doc.profile.name.trim(), href: "/dashboard/editor?tab=content" },
+    { label: "Write a headline", done: !!doc.profile.headline.trim(), href: "/dashboard/editor?tab=content" },
+    { label: "Describe yourself", done: !!(doc.profile.about.trim() || doc.profile.intro.trim()), href: "/dashboard/editor?tab=content" },
     { label: "List your skills", done: doc.skills.some((g) => g.items.length > 0), href: "/dashboard/resume" },
     { label: "Show at least one project", done: doc.projects.some((p) => p.visible), href: "/dashboard/github" },
     {
@@ -95,7 +95,7 @@ export function completionChecklist(doc: PortfolioDoc): CompletionItem[] {
     {
       label: "Give recruiters a way to reach you",
       done: doc.profile.links.length > 0 || (doc.profile.showEmail && !!doc.profile.email),
-      href: "/dashboard/editor",
+      href: "/dashboard/editor?tab=content",
     },
   ];
 }

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { ScaledPreview } from "@/components/portfolio/ScaledPreview";
 import { TEMPLATE_NAMES } from "@/lib/portfolio/names";
 import { Button, PageHeader, Panel } from "@/components/ui";
-import { publicEnv } from "@/lib/env";
 import { completionChecklist } from "@/lib/portfolio/defaults";
 import { requirePortfolio } from "@/lib/session";
+import { siteUrl } from "@/lib/supabase/server";
 import { PublishControls } from "./PublishControls";
 import { suggestSlug } from "@/lib/portfolio/publish";
 
@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Overview" };
 
 export default async function Overview() {
   const { db, user, draft, published } = await requirePortfolio();
+  const appUrl = await siteUrl();
   const [installations, resume] = await Promise.all([
     db.from("github_installations").select("account_login, status").eq("user_id", user.id),
     db.from("resume_files").select("status, file_name").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
@@ -42,11 +43,11 @@ export default async function Overview() {
     <div className="mx-auto w-full max-w-5xl p-4 sm:p-8">
       <PageHeader
         title={draft.doc.profile.name ? `Hello, ${draft.doc.profile.name.split(" ")[0]}` : "Your portfolio"}
-        actions={<PublishControls published={published} appUrl={publicEnv.appUrl} suggestedSlug={suggestSlug(draft.doc.profile.name)} />}
+        actions={<PublishControls published={published} appUrl={appUrl} suggestedSlug={suggestSlug(draft.doc.profile.name)} />}
       />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Panel className="overflow-hidden">
-          <ScaledPreview doc={draft.doc} height={380} label="Current portfolio preview" />
+          <ScaledPreview doc={draft.doc} height={540} label="Current portfolio preview" />
           <div className="flex flex-wrap gap-2 border-t border-line p-3">
             <Button asChild>
               <Link href="/dashboard/editor">Edit portfolio</Link>
@@ -62,7 +63,7 @@ export default async function Overview() {
           <Panel className="p-4">
             <div className="flex items-baseline justify-between">
               <h2 className="text-lg font-semibold">Completion</h2>
-              <span className="font-display text-2xl font-semibold">{percent}%</span>
+              <span className="title-type text-title">{percent}%</span>
             </div>
             <div className="mt-2 h-1.5 bg-sunken" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Portfolio completion">
               <div className="h-full bg-cobalt" style={{ width: `${percent}%` }} />

@@ -18,11 +18,11 @@ export default function Privacy() {
     <>
       <SiteHeader />
       <main className="mx-auto max-w-2xl px-4 py-12">
-        <h1 className="text-title font-semibold">How your data is used</h1>
+        <h1 className="title-type text-title">How your data is used</h1>
         <dl className="mt-8 space-y-6">
           {ITEMS.map(([term, text]) => (
             <div key={term} className="border-t border-line pt-4">
-              <dt className="font-display text-lg font-semibold">{term}</dt>
+              <dt className="font-display text-lg font-bold">{term}</dt>
               <dd className="mt-1 text-muted">{text}</dd>
             </div>
           ))}

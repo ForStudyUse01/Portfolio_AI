@@ -68,6 +68,14 @@ describe("extraction and grounding", () => {
     expect(x.projects[0].title).toBe("Queuekeeper");
   });
 
+  it("splits one-line projects into a name and a description", () => {
+    const x = heuristicExtract("Riya\nProjects\nTrail Mapper - Offline hiking maps.\nLedger Lite: Expense tracker.");
+    expect(x.projects).toEqual([
+      expect.objectContaining({ title: "Trail Mapper", description: "Offline hiking maps." }),
+      expect.objectContaining({ title: "Ledger Lite", description: "Expense tracker." }),
+    ]);
+  });
+
   it("removes invented employers, skills and projects, and says so", () => {
     const hallucinated = ResumeExtraction.parse({
       name: "Ada Nwosu",
@@ -98,5 +106,22 @@ describe("extraction and grounding", () => {
     expect(next.profile.links.map((l) => l.url)).toContain("https://github.com/ada-n");
     expect(next.projects.map((p) => p.title)).toEqual(["Ledgerline", "Tracepaper", "Queuekeeper"]);
     expect(next.experience).toHaveLength(2);
+  });
+});
+
+describe("entries added by hand during review", () => {
+  it("keeps filled entries and drops blank ones", () => {
+    const x = ResumeExtraction.parse({
+      experience: [{}, { role: "Intern" }],
+      projects: [{}],
+      education: [{}],
+      certifications: [{}],
+    });
+    const before = samplePortfolio();
+    const next = applyExtraction(before, x);
+    expect(next.experience.map((e) => e.role)).toEqual(["Intern"]);
+    expect(next.education).toEqual(before.education);
+    expect(next.certifications).toEqual(before.certifications);
+    expect(next.projects.some((p) => !p.title)).toBe(false);
   });
 });

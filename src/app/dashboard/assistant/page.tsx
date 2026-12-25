@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Button, EmptyState, Notice, PageHeader, Panel, Textarea } from "@/components/ui";
 import { aiStatus } from "@/lib/ai/providers";
 import { requireUser } from "@/lib/session";
@@ -16,9 +17,21 @@ export default async function AssistantPage() {
     .limit(30);
 
   return (
-    <div className="mx-auto w-full max-w-3xl p-4 sm:p-8">
+    <div className="mx-auto w-full max-w-5xl p-4 sm:p-8 [&>*]:max-w-3xl">
       <PageHeader title="AI Assistant" body="Ask for a change across your whole portfolio, or select one element in the editor first." />
-      <Notice tone={status.provider === "http" || status.provider === "openai-compatible" ? "success" : "warning"}>{status.detail}</Notice>
+      <Notice tone={status.provider === "http" || status.provider === "openai-compatible" ? "success" : "info"}>
+        {status.detail}
+        {!status.available && (
+          <>
+            {" "}
+            You can still{" "}
+            <Link href="/dashboard/editor?tab=content" className="underline">
+              edit everything by hand
+            </Link>
+            .
+          </>
+        )}
+      </Notice>
 
       <form action="/dashboard/editor" method="get" className="mt-6 space-y-2">
         <Textarea name="prompt" aria-label="What should change?" placeholder="Make my entire portfolio more minimal." required maxLength={1000} disabled={!status.available} />

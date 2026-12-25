@@ -1,8 +1,8 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Button, Field, Input, Notice, Textarea } from "@/components/ui";
+import { Button, EditSummary, Field, Input, Notice, Textarea } from "@/components/ui";
 import type { ResumeExtraction } from "@/lib/resume/schema";
 
 type Key = "education" | "experience" | "projects" | "certifications";
@@ -21,37 +21,58 @@ const LABELS: Record<string, string> = {
   name: "Name", issuer: "Issuer", date: "Date", label: "Label",
 };
 
+const MAX_LENGTH: Record<string, number> = { start: 40, end: 40, date: 40, url: 500, details: 600, description: 2000 };
+
+/** A new entry per group, and how many the schema accepts. */
+const BLANK: Record<Key, [Record<string, unknown>, number]> = {
+  experience: [{ kind: "work", role: "", organization: "", location: "", start: "", end: "", highlights: [] }, 25],
+  education: [{ institution: "", qualification: "", field: "", start: "", end: "", details: "" }, 12],
+  projects: [{ title: "", description: "", tech: [], url: "" }, 30],
+  certifications: [{ name: "", issuer: "", date: "" }, 25],
+};
+
 /** Every extracted fact is editable and removable before it is applied. */
 export function ReviewForm({ extraction, applying, onApply }: { extraction: ResumeExtraction; applying: boolean; onApply: (x: ResumeExtraction) => void }) {
   const [data, setData] = useState(extraction);
+  const [added, setAdded] = useState("");
 
   function group(key: Key, title: string, titleOf: (item: Record<string, unknown>) => string) {
     const items = data[key] as unknown as Record<string, unknown>[];
     const write = (next: Record<string, unknown>[]) => setData({ ...data, [key]: next });
     return (
-      <fieldset className="space-y-2">
+      <fieldset className="min-w-0 space-y-2">
         <legend className="font-display text-lg font-semibold">{title}</legend>
-        {!items.length && <p className="text-sm text-muted">Nothing found. You can add it later in the editor.</p>}
+        {!items.length && <p className="text-sm text-muted">Nothing found in your resume.</p>}
         {items.map((item, index) => (
-          <details key={index} className="rounded-control border border-line px-3 py-1">
-            <summary className="cursor-pointer py-1.5 text-sm font-medium">{titleOf(item) || "Untitled"}</summary>
+          <details key={index} open={added === `${key}:${index}` || undefined} className="group rounded-control border border-line px-3">
+            <EditSummary>{titleOf(item) || "Untitled"}</EditSummary>
             <div className="grid gap-3 py-2 sm:grid-cols-2">
               {Object.entries(item)
                 .filter(([field]) => field in LABELS)
                 .map(([field, value]) => (
                   <Field key={field} label={LABELS[field]} className={field === "description" || field === "details" ? "sm:col-span-2" : undefined}>
                     {field === "description" || field === "details" ? (
-                      <Textarea value={String(value)} onChange={(e) => write(items.map((x, i) => (i === index ? { ...x, [field]: e.target.value } : x)))} />
+                      <Textarea value={String(value)} maxLength={MAX_LENGTH[field]} onChange={(e) => write(items.map((x, i) => (i === index ? { ...x, [field]: e.target.value } : x)))} />
                     ) : (
-                      <Input value={String(value)} onChange={(e) => write(items.map((x, i) => (i === index ? { ...x, [field]: e.target.value } : x)))} />
+                      <Input value={String(value)} maxLength={MAX_LENGTH[field] ?? 200} onChange={(e) => write(items.map((x, i) => (i === index ? { ...x, [field]: e.target.value } : x)))} />
                     )}
                   </Field>
                 ))}
               {Array.isArray(item.highlights) && (
                 <Field label="Highlights, one per line" className="sm:col-span-2">
                   <Textarea
+                    key={(item.highlights as string[]).join("\n")}
                     defaultValue={(item.highlights as string[]).join("\n")}
                     onBlur={(e) => write(items.map((x, i) => (i === index ? { ...x, highlights: e.target.value.split("\n").map((l) => l.trim()).filter(Boolean) } : x)))}
+                  />
+                </Field>
+              )}
+              {Array.isArray(item.tech) && (
+                <Field label="Technologies" hint="Separate with commas." className="sm:col-span-2">
+                  <Input
+                    key={(item.tech as string[]).join(",")}
+                    defaultValue={(item.tech as string[]).join(", ")}
+                    onBlur={(e) => write(items.map((x, i) => (i === index ? { ...x, tech: e.target.value.split(",").map((t) => t.trim().slice(0, 60)).filter(Boolean).slice(0, 20) } : x)))}
                   />
                 </Field>
               )}
@@ -63,6 +84,17 @@ export function ReviewForm({ extraction, applying, onApply }: { extraction: Resu
             </div>
           </details>
         ))}
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={items.length >= BLANK[key][1]}
+          onClick={() => {
+            setAdded(`${key}:${items.length}`);
+            write([...items, { ...BLANK[key][0] }]);
+          }}
+        >
+          <Plus /> Add to {title.toLowerCase()}
+        </Button>
       </fieldset>
     );
   }

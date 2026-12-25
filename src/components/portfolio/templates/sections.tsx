@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import type { Project, Section } from "@/lib/portfolio/schema";
 import {
-  ContactLinks, dates, el, EmptyHint, Paragraphs, ProjectLinks, role, Tech, type RenderContext,
+  ContactLinks, dates, el, EmptyHint, Paragraphs, ProjectCover, ProjectLinks, role, Tech, type RenderContext,
 } from "../shared";
 import { More } from "../extras";
 
@@ -14,7 +14,7 @@ export type ProjectRenderer = (project: Project, index: number) => ReactNode;
 export function ProjectCard({ ctx, p, className = "", media, id }: { ctx: RenderContext; p: Project; className?: string; media?: ReactNode; id?: string }) {
   return (
     <article id={id} {...el(ctx, `project.${p.id}`, `pf-card x-project${p.imageUrl ? " has-image" : ""} ${className}`)}>
-      {media ?? (p.imageUrl && <img className="pf-shot" src={p.imageUrl} alt="" />)}
+      {media ?? (p.imageUrl ? <img className="pf-shot" src={p.imageUrl} alt="" /> : <ProjectCover title={p.title} />)}
       <div className="x-project-text">
         <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
         <p {...el(ctx, `project.${p.id}.description`)}>{p.description}</p>

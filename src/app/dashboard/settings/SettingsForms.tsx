@@ -7,7 +7,7 @@ import { Button, Dialog, Field, Input, Notice, PageHeader, Panel, Switch } from 
 import { api, message } from "@/lib/client";
 import { slugProblem } from "@/lib/portfolio/publish";
 
-export function SettingsForms(props: { email: string; username: string; displayName: string; confirmBroad: boolean }) {
+export function SettingsForms(props: { email: string; username: string; displayName: string; confirmBroad: boolean; local: boolean }) {
   const [username, setUsername] = useState(props.username);
   const [displayName, setDisplayName] = useState(props.displayName);
   const [confirmBroad, setConfirmBroad] = useState(props.confirmBroad);
@@ -32,7 +32,7 @@ export function SettingsForms(props: { email: string; username: string; displayN
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl p-4 sm:p-8">
+    <div className="mx-auto w-full max-w-5xl p-4 sm:p-8 [&>*]:max-w-2xl">
       <PageHeader title="Settings" />
       <div className="space-y-6">
         <Panel className="p-4">
@@ -72,7 +72,7 @@ export function SettingsForms(props: { email: string; username: string; displayN
             Your private repositories and resumes are not used to train models. <Link href="/privacy" className="underline">How your data is used</Link>
           </p>
           <p className="mt-2 text-sm text-muted">
-            <Link href="/forgot-password" className="underline">
+            <Link href={props.local ? "/reset-password" : "/forgot-password"} className="underline">
               Change your password
             </Link>
           </p>

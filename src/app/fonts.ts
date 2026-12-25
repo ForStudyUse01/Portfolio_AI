@@ -1,4 +1,5 @@
 import {
+  Anybody,
   Archivo,
   Barlow_Semi_Condensed,
   Bricolage_Grotesque,
@@ -9,14 +10,18 @@ import {
   JetBrains_Mono,
   Manrope,
   Newsreader,
+  Schibsted_Grotesk,
   Source_Serif_4,
   Space_Grotesk,
   Syne,
 } from "next/font/google";
 
 // Fonts are self-hosted at build time. Only the ones a page uses are downloaded.
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
-const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
+// The app's own two faces; the rest are only for portfolio templates.
+const anybody = Anybody({ subsets: ["latin"], variable: "--font-anybody", axes: ["wdth"], display: "swap" });
+const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted", display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", preload: false });
+const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", preload: false });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", preload: false });
 const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", preload: false });
 const space = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", preload: false });
@@ -30,6 +35,8 @@ const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-sourc
 const barlow = Barlow_Semi_Condensed({ subsets: ["latin"], variable: "--font-barlow", weight: ["400", "500", "600", "700"], preload: false });
 
 export const fontVariables = [
+  anybody,
+  schibsted,
   bricolage,
   instrument,
   fraunces,

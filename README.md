@@ -4,7 +4,8 @@ Build a developer portfolio from a resume and GitHub work, then edit it by point
 and saying what should change.
 
 - Next.js 16, TypeScript, Tailwind 4, Radix primitives, Framer Motion, React Three Fiber
-- Supabase for authentication, Postgres with Row Level Security, and file storage
+- Supabase for authentication, Postgres with Row Level Security, and file storage, or a built-in
+  JSON-file database when you have none
 - A GitHub App with read-only access
 - Your own model behind an HTTP endpoint ([contract](docs/MODEL_API.md))
 - Cloudflare Workers through the OpenNext adapter
@@ -13,10 +14,10 @@ and saying what should change.
 
 | Verified locally | Not yet verified (needs your accounts) |
 | --- | --- |
-| Type check, 70 automated tests, production and Cloudflare builds | Sign up, email links and Google sign-in against a real Supabase project |
+| Type check, 164 automated tests, production build | Sign up, email links and Google sign-in against a real Supabase project |
 | Migrations and RLS rules on an in-process Postgres (PGlite) with stubbed `auth` and `storage` schemas | The same migrations on hosted Supabase |
 | Public pages and security headers on the local Workers runtime | A deployment to Cloudflare |
-| Editor select, propose, apply and undo in a browser (in-memory backend, development mock) | The signed-in dashboard in a browser |
+| Sign up, resume upload, review, publish and log in, in a browser on the built-in database | The Cloudflare build since the redesign |
 | GitHub key signing and PDF reading inside the Workers runtime | A real GitHub App installation |
 | Model client retries, timeouts and validation against fake responses | Your model |
 
@@ -56,9 +57,15 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Without Supabase you can still browse the landing page and templates, and use the editor with
-sample data at <http://localhost:3000/dev/editor> (disabled in production). Private pages redirect to
-`/setup`.
+## Built-in database
+
+With no Supabase variables, `npm run dev` stores accounts, portfolios and uploads in `.data/`
+(ignored by git). Sign up and you are signed in at once: no code and no confirmation email. In
+production, turn it on with `LOCAL_DATABASE=true`; it also overrides Supabase variables that are set.
+
+Limits: it needs one server process with a disk that survives restarts, so not Vercel or Cloudflare
+Workers. There is no password reset and no Google sign-in, and anyone can register any email
+address. `LOCAL_DATA_DIR` moves the data folder.
 
 | Command | Purpose |
 | --- | --- |
@@ -185,8 +192,9 @@ Both free plans need no card. Vercel's Hobby plan is for personal, non-commercia
 5. In Supabase, set the Site URL to that address and allow `https://your-app.vercel.app/auth/**`.
 
 `vercel.json` calls `/api/keep-alive` once a day, because Supabase pauses free projects after a week
-without activity. Supabase's built-in mailer delivers only to your own team's addresses, so public
-sign-up needs your own SMTP provider or Google sign-in. AI editing stays off until the
+without activity. New accounts are signed in without a confirmation email. Supabase's built-in mailer
+delivers only to your own team's addresses, so password reset for the public needs your own SMTP
+provider. AI editing stays off until the
 `MODEL_*` variables point at a model.
 
 ## Deploying to Cloudflare Workers

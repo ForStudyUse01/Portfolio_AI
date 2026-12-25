@@ -27,7 +27,11 @@ const splitList = (lines: string[]) =>
     .map((x) => x.trim())
     .filter((x) => x && x.length <= 60);
 
-function entries(lines: string[]) {
+/** A "Name - what it does" line, the usual way a project is written in one line. */
+const TITLED = /^[^.]{2,60}?(\s+[-–—|]\s+|\s*[–—|:]\s+)/;
+
+/** `listed`: once an entry is a titled one-liner, the next titled line starts a new entry. */
+function entries(lines: string[], listed?: RegExp) {
   const blocks: { head: string[]; bullets: string[]; start: string; end: string }[] = [];
   for (const line of lines) {
     const current = blocks[blocks.length - 1];
@@ -37,7 +41,8 @@ function entries(lines: string[]) {
     }
     const date = line.match(DATE);
     const rest = line.replace(DATE, "").replace(/[|,(\s–—-]+$|\)$/g, "").trim();
-    if (!current || current.bullets.length) blocks.push({ head: [], bullets: [], start: "", end: "" });
+    const nextInList = listed?.test(rest) && listed.test(current?.head[0] ?? "");
+    if (!current || current.bullets.length || nextInList) blocks.push({ head: [], bullets: [], start: "", end: "" });
     const target = blocks[blocks.length - 1];
     if (date) [target.start, target.end] = [date[1], date[2]];
     if (rest) target.head.push(rest.slice(0, 200));
@@ -101,10 +106,10 @@ export function heuristicExtract(text: string): ResumeExtraction {
     skills: splitList(sections.skills ?? []).slice(0, 60),
     languages: splitList(sections.languages ?? []).slice(0, 40),
     tools: splitList(sections.tools ?? []).slice(0, 60),
-    projects: entries(sections.projects ?? []).map((b) => ({
-      title: b.head[0].split(/\s*[|–—]\s*/)[0],
-      description: [...b.head.slice(1), ...b.bullets].join(" ").slice(0, 2000),
-    })),
+    projects: entries(sections.projects ?? [], TITLED).map((b) => {
+      const [title, ...rest] = b.head[0].split(/\s+[-–—|]\s+|\s*[–—|:]\s+/);
+      return { title, description: [rest.join(" "), ...b.head.slice(1), ...b.bullets].filter(Boolean).join(" ").slice(0, 2000) };
+    }),
     certifications: (sections.certifications ?? []).map((l) => ({ name: bulletless(l).slice(0, 200) })).slice(0, 25),
     achievements: (sections.achievements ?? []).map((l) => bulletless(l).slice(0, 600)).slice(0, 25),
   });

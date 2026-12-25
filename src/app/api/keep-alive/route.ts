@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { isSupabaseConfigured, publicEnv } from "@/lib/env";
+import { hasDatabase, isLocalDatabase, publicEnv } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,9 @@ export const dynamic = "force-dynamic";
  * template list, which anyone may read, and writes nothing.
  */
 export async function GET() {
-  if (!isSupabaseConfigured()) return Response.json({ ok: false }, { status: 503 });
+  // The built-in database is a local file; there is no project to keep awake.
+  if (isLocalDatabase()) return Response.json({ ok: true });
+  if (!hasDatabase()) return Response.json({ ok: false }, { status: 503 });
   const supabase = createClient(publicEnv.supabaseUrl, publicEnv.supabaseAnonKey, { auth: { persistSession: false } });
   const { error } = await supabase.from("portfolio_templates").select("id").limit(1);
   return Response.json({ ok: !error }, { status: error ? 503 : 200, headers: { "Cache-Control": "no-store" } });

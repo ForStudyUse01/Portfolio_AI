@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PortfolioView } from "@/components/portfolio/PortfolioView";
-import { isSupabaseConfigured } from "@/lib/env";
+import { hasDatabase } from "@/lib/env";
 import { loadPublished } from "@/lib/portfolio/repository";
 import { slugProblem } from "@/lib/portfolio/publish";
 import { createSupabaseAnon } from "@/lib/supabase/server";
 
 /** Recruiter view. Anonymous read of the sanitised snapshot, no session, no editor code. */
 const load = cache(async (slug: string) => {
-  if (!isSupabaseConfigured() || slugProblem(slug)) return null;
+  if (!hasDatabase() || slugProblem(slug)) return null;
   return loadPublished(createSupabaseAnon(), slug);
 });
 

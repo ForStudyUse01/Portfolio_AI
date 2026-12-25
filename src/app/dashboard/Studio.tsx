@@ -95,7 +95,7 @@ export function AppearanceStudio(props: { initialDoc: PortfolioDoc; initialVersi
   const { doc, setDoc, saved, saving, save } = useDraft(props.initialDoc, props.initialVersion);
   const dirty = doc !== saved.doc;
   return (
-    <div className="mx-auto w-full max-w-6xl p-4 sm:p-8">
+    <div className="mx-auto w-full max-w-5xl p-4 sm:p-8">
       <PageHeader
         title="Appearance"
         body="Changes preview instantly. Save to keep them, publish to share them."

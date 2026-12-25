@@ -6,12 +6,12 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2, X } from "lucide-react";
+import { Loader2, Pencil, X } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/lib/cn";
 
 const buttonStyles = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -19,6 +19,9 @@ const buttonStyles = cva(
         secondary: "border border-line-strong bg-surface text-ink hover:border-ink",
         ghost: "text-ink hover:bg-sunken",
         danger: "bg-danger text-white hover:brightness-90",
+        /* For cobalt and night title cards. */
+        light: "bg-white text-ink hover:bg-cobalt-wash",
+        outline: "border border-white/60 text-white hover:border-white hover:bg-white/10",
       },
       size: {
         sm: "h-8 px-3 text-sm",
@@ -98,10 +101,14 @@ export function Field({
   children: React.ReactNode;
   className?: string;
 }) {
+  const id = React.useId();
   return (
     <label className={cn("block space-y-1.5", className)}>
-      <span className="block text-sm font-medium">{label}</span>
-      {children}
+      <span id={id} className="block text-sm font-medium">{label}</span>
+      {/* Name the control by the label alone, so the hint is not read as part of its name. */}
+      {React.isValidElement<{ "aria-labelledby"?: string }>(children)
+        ? React.cloneElement(children, { "aria-labelledby": id })
+        : children}
       {error ? (
         <span role="alert" className="block text-sm text-danger">
           {error}
@@ -156,6 +163,20 @@ export function Panel({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
   return <div className={cn("rounded-panel border border-line bg-surface", className)} {...props} />;
 }
 
+/** Header of a collapsed entry, with a visible cue that it opens for editing. The parent needs `group`. */
+export function EditSummary({ children }: { children: React.ReactNode }) {
+  return (
+    <summary className="flex cursor-pointer items-center justify-between gap-3 py-1.5 text-sm font-medium">
+      <span className="min-w-0 truncate">{children}</span>
+      <span className="flex shrink-0 items-center gap-1 text-cobalt">
+        <Pencil className="size-3.5" aria-hidden />
+        <span className="group-open:hidden">Edit</span>
+        <span className="hidden group-open:inline">Close</span>
+      </span>
+    </summary>
+  );
+}
+
 export function Notice({
   tone = "info",
   children,
@@ -167,7 +188,7 @@ export function Notice({
 }) {
   const tones = {
     info: "bg-cobalt-wash text-ink",
-    warning: "bg-highlight/40 text-ink",
+    warning: "border border-line-strong bg-sunken text-ink",
     danger: "bg-danger-wash text-danger",
     success: "bg-success-wash text-success",
   };
@@ -240,7 +261,7 @@ export function PageHeader({ title, body, actions }: { title: string; body?: str
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-title font-semibold leading-tight">{title}</h1>
+        <h1 className="title-type text-title">{title}</h1>
         {body && <p className="mt-1 max-w-2xl text-muted">{body}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

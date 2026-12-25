@@ -15,11 +15,21 @@ const safe = (url: string) => {
   return isSafeUrl(withScheme) ? withScheme : "";
 };
 
+/** False for an entry the user added and left empty. */
+const filled = (item: object) => Object.entries(item).some(([key, value]) => key !== "kind" && value.length > 0);
+
 /**
  * Merges a reviewed extraction into the draft. Resume sections are replaced so a
  * newer resume supersedes an older one; GitHub and manual projects are kept.
  */
-export function applyExtraction(doc: PortfolioDoc, x: ResumeExtraction): PortfolioDoc {
+export function applyExtraction(doc: PortfolioDoc, reviewed: ResumeExtraction): PortfolioDoc {
+  const x = {
+    ...reviewed,
+    education: reviewed.education.filter(filled),
+    experience: reviewed.experience.filter(filled),
+    projects: reviewed.projects.filter(filled),
+    certifications: reviewed.certifications.filter(filled),
+  };
   const groups = [
     { name: "Languages", items: x.languages },
     { name: "Frameworks and tools", items: x.tools },

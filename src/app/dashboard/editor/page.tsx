@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Editor } from "@/components/editor/Editor";
-import { publicEnv } from "@/lib/env";
 import { editorAiNote, requirePortfolio } from "@/lib/session";
+import { siteUrl } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Edit Portfolio" };
 
-export default async function EditorPage({ searchParams }: { searchParams: Promise<{ prompt?: string }> }) {
+export default async function EditorPage({ searchParams }: { searchParams: Promise<{ prompt?: string; tab?: string }> }) {
   const { db, user, draft, published } = await requirePortfolio();
-  const { prompt } = await searchParams;
+  const appUrl = await siteUrl();
+  const { prompt, tab } = await searchParams;
   const { data: preferences } = await db.from("user_preferences").select("confirm_broad_changes").eq("user_id", user.id).maybeSingle();
 
   return (
@@ -17,10 +18,11 @@ export default async function EditorPage({ searchParams }: { searchParams: Promi
         initialDoc={draft.doc}
         initialVersion={draft.version}
         published={published}
-        appUrl={publicEnv.appUrl}
+        appUrl={appUrl}
         aiNote={editorAiNote()}
         confirmBroad={preferences?.confirm_broad_changes ?? true}
         initialInstruction={prompt?.slice(0, 1000)}
+        initialTab={tab === "content" ? "content" : undefined}
       />
     </div>
   );

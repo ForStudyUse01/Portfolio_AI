@@ -15,7 +15,7 @@ export function TemplateList() {
     <>
       <div className="mt-10 grid grid-cols-1 gap-12 md:grid-cols-2">
         {TEMPLATE_IDS.map((id) => (
-          <article key={id} id={id}>
+          <article key={id} id={id} className="rise-on-view">
             <ScaledPreview
               doc={samplePortfolio(id)}
               height={340}
@@ -24,7 +24,7 @@ export function TemplateList() {
             />
             <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-xl font-semibold">{TEMPLATES[id].name}</h2>
+                <h2 className="text-xl font-bold">{TEMPLATES[id].name}</h2>
                 <p className="text-sm text-muted">{TEMPLATES[id].description}</p>
               </div>
               <div className="flex gap-2">

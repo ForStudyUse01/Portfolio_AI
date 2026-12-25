@@ -150,6 +150,15 @@ export function Tech({ items }: { items: string[] }) {
   );
 }
 
+/** Typographic cover for a project with no image: the title's initial over a faint ruled field, tinted from the theme. */
+export function ProjectCover({ title }: { title: string }) {
+  return (
+    <div className="pf-cover" aria-hidden="true">
+      <span className="pf-cover-mark">{title.trim().charAt(0).toUpperCase() || "·"}</span>
+    </div>
+  );
+}
+
 export function Avatar({ ctx, className }: { ctx: RenderContext; className?: string }) {
   const { avatarUrl, name } = ctx.doc.profile;
   if (!avatarUrl && !ctx.editable) return null;

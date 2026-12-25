@@ -10,7 +10,7 @@ export default async function Preview() {
   const { draft } = await requirePortfolio();
   return (
     <>
-      <p className="bg-highlight px-4 py-2 text-center text-sm">
+      <p className="on-dark bg-night px-4 py-2 text-center text-sm">
         Private preview of your saved draft. <Link href="/dashboard/editor" className="underline">Back to the editor</Link>
       </p>
       <PortfolioView doc={buildPublicSnapshot(draft.doc)} as="main" />

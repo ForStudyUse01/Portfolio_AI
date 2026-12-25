@@ -1,64 +1,78 @@
 import Link from "next/link";
-import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui";
 import { isStaticPreview } from "@/lib/preview";
-import { HeroDemo, TemplateGallery } from "./_landing/Showcase";
+import { BigWords, Magnetic, StackScenes } from "./_landing/Motion";
+import { Opening, TemplateWall } from "./_landing/Showcase";
 
-const STEPS = [
-  { title: "Bring your work", body: "Upload a PDF or DOCX resume and, if you like, connect GitHub with read-only access. You choose which repositories." },
-  { title: "Check what was found", body: "Review every extracted fact before it reaches your portfolio. Anything uncertain is flagged, nothing is made up." },
-  { title: "Shape it, then publish", body: "Click any part of the page, say what should change, and keep or discard the result. Publish to a link recruiters can open without an account." },
+const SCENES = [
+  { title: "Upload your resume", body: "PDF or DOCX. Connect GitHub too if you like, with read-only access, and choose which repositories to include." },
+  { title: "Check every line", body: "Nothing reaches your portfolio until you have seen it. Anything uncertain is flagged, and nothing is made up." },
+  { title: "Share one link", body: "Choose a template, change what you want, publish. Anyone can open your page without an account." },
+];
+
+// Each line is something the code does. Keep it that way.
+const CREDITS = [
+  ["Your data", "Every read and write checks who owns the record."],
+  ["Passwords", "Hashed with scrypt in the built-in database, or handled by Supabase Auth when it is connected."],
+  ["Browser security", "A new Content Security Policy nonce on every request."],
+  ["Uploads", "Files are checked by their first bytes, not only their name."],
+  ["AI changes", "The model may only return typed operations, which are validated and shown to you before they apply."],
+  ["Tests", "Automated tests cover sign-in, data isolation, publishing and resume reading."],
+  ["Built with", "Next.js, React, TypeScript, Tailwind CSS, Framer Motion and Vitest."],
 ];
 
 export default function Home() {
+  const primary = isStaticPreview ? { href: "/templates", label: "Explore templates" } : { href: "/signup", label: "Make my site" };
   return (
     <>
-      <SiteHeader />
+      <div className="reel-progress" aria-hidden />
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 lg:grid-cols-[1fr_1.05fr] lg:py-20">
-          <div>
-            <h1 className="text-hero font-semibold leading-[0.98] tracking-tight">Your work, told the way you would tell it.</h1>
-            <p className="mt-6 max-w-md text-lg text-muted">
-              YourStory AI builds a developer portfolio from your resume and GitHub. Then you point at anything and say how it should change.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {!isStaticPreview && (
-                <Button asChild size="lg">
-                  <Link href="/signup">Create your portfolio</Link>
-                </Button>
-              )}
-              <Button asChild size="lg" variant={isStaticPreview ? "primary" : "secondary"}>
-                <Link href="/templates">Explore templates</Link>
-              </Button>
-            </div>
+        <Opening />
+        <BigWords />
+
+        <section className="pb-24 pt-8">
+          <div className="mx-auto mb-12 max-w-6xl px-4">
+            <h2 className="title-type text-scene">Fifteen ways to be seen</h2>
+            <p className="mt-3 max-w-xl text-lg text-muted">Fifteen different layouts, not fifteen colour schemes. Switch whenever you like; your content stays put.</p>
           </div>
-          <HeroDemo />
+          <TemplateWall />
         </section>
 
-        <section className="border-y border-line bg-surface">
-          <div className="mx-auto max-w-6xl px-4 py-16">
-            <h2 className="text-title font-semibold">How it works</h2>
-            <ol className="mt-8 grid gap-8 md:grid-cols-3">
-              {STEPS.map((step, i) => (
-                <li key={step.title} className="border-t-2 border-ink pt-4">
-                  <h3 className="text-xl font-semibold">
-                    {i + 1}. {step.title}
-                  </h3>
-                  <p className="mt-2 text-muted">{step.body}</p>
-                </li>
+        <StackScenes scenes={SCENES} />
+
+        <section className="on-dark bg-night py-24" aria-labelledby="credits">
+          <div className="mx-auto max-w-4xl px-4">
+            <h2 id="credits" className="title-type text-center text-scene">How it is built</h2>
+            <dl className="mt-14 space-y-6">
+              {CREDITS.map(([role, detail]) => (
+                <div key={role} className="rise-on-view grid gap-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8">
+                  <dt className="font-display text-lg font-bold sm:text-right">{role}</dt>
+                  <dd className="text-night-muted">{detail}</dd>
+                </div>
               ))}
-            </ol>
+            </dl>
+            <p className="mt-14 text-center">
+              <a href="https://github.com/ForStudyUse01/Portfolio_AI" className="font-semibold underline underline-offset-4">
+                Read the source code
+              </a>
+            </p>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="text-title font-semibold">Fifteen templates, fifteen different layouts</h2>
-          <p className="mb-8 mt-2 max-w-xl text-muted">Switch whenever you like. Your content stays exactly where it is.</p>
-          <TemplateGallery />
+        <section className="on-dark bg-cobalt py-28 text-center">
+          <div className="mx-auto max-w-4xl px-4">
+            <h2 className="stretch-on-view title-type text-hero">Your turn</h2>
+            <p className="mx-auto mt-4 max-w-md text-lg">A resume and a few minutes is enough for a first version.</p>
+            <Magnetic className="mt-8">
+              <Button asChild size="lg" variant="light">
+                <Link href={primary.href}>{primary.label}</Link>
+              </Button>
+            </Magnetic>
+          </div>
         </section>
       </main>
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-4 py-6 text-sm text-muted">
+      <footer className="bg-night text-night-muted">
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-4 py-6 text-sm">
           <span>YourStory AI</span>
           <span className="flex gap-4">
             <Link href="/privacy" className="hover:underline">

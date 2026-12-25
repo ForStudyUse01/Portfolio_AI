@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button, Field, Input, Select, Switch, Textarea } from "@/components/ui";
+import { Button, EditSummary, Field, Input, Select, Switch, Textarea } from "@/components/ui";
 import { message } from "@/lib/client";
 import { cn } from "@/lib/cn";
 import { MAX_IMAGE_BYTES } from "@/lib/files";
@@ -156,8 +156,8 @@ function ImageField({ label, value, backend, onChange }: { label: string; value:
   );
 }
 
-const Group = ({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) => (
-  <details className="border-b border-line py-2">
+const Group = ({ title, count, open, children }: { title: string; count?: number; open?: boolean; children: React.ReactNode }) => (
+  <details open={open} className="border-b border-line py-2">
     <summary className="cursor-pointer py-1 font-display font-semibold">
       {title}
       {count !== undefined && <span className="ml-2 font-sans text-sm font-normal text-muted">{count}</span>}
@@ -179,8 +179,8 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
     return (
       <Group title={title} count={items.length}>
         {items.map((item, index) => (
-          <details key={item.id} className="rounded-control border border-line px-2 py-1">
-            <summary className="cursor-pointer py-1 text-sm font-medium">{name(item) || "Untitled"}</summary>
+          <details key={item.id} className="group rounded-control border border-line px-2">
+            <EditSummary>{name(item) || "Untitled"}</EditSummary>
             <div className="space-y-3 py-2">
               {form(item, (patch, field) =>
                 write(items.map((x) => (x.id === item.id ? { ...x, ...patch } : x)), `Edited ${title.toLowerCase()}`, `${key}:${item.id}:${field}`),
@@ -220,6 +220,8 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
   const joined = (label: string, value: string[], separator: "," | "\n", onChange: (v: string[]) => void) => (
     <Field label={label} hint={separator === "," ? "Separate with commas." : "One per line."}>
       <Textarea
+        // Remount when the value changes elsewhere (undo, restore), so the box is never stale.
+        key={value.join("\u0000")}
         defaultValue={value.join(separator === "," ? ", " : "\n")}
         onBlur={(e) => {
           const next = e.target.value.split(separator).map((x) => x.trim()).filter(Boolean);
@@ -231,7 +233,7 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
 
   return (
     <div>
-      <Group title="About you">
+      <Group title="About you" open>
         {text("Name", p.name, (name) => setProfile({ name }, "name"))}
         {area("Headline", p.headline, (headline) => setProfile({ headline }, "headline"), 600)}
         {area("Introduction", p.intro, (intro) => setProfile({ intro }, "introduction"))}

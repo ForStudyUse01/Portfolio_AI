@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button, Field, Input, Notice } from "@/components/ui";
 import { logIn, requestPasswordReset, signInWithGoogle, signUp, updatePassword, type AuthState } from "./actions";
 
@@ -14,26 +14,33 @@ const CONFIG = {
   reset: { title: "Choose a new password", action: updatePassword, submit: "Save password" },
 } as const;
 
-export function AuthForm({ mode, next, initialError }: { mode: Mode; next?: string; initialError?: string }) {
+/** `local`: the built-in database has no mail server and no Google sign-in, so neither is offered. */
+export function AuthForm({ mode, next, initialError, local, name }: { mode: Mode; next?: string; initialError?: string; local?: boolean; name?: string }) {
   const { title, action, submit } = CONFIG[mode];
   const [state, formAction, pending] = useActionState<AuthState, FormData>(action, { error: initialError });
+  // Controlled, so a rejected attempt does not wipe what was typed (React resets forms after an action).
+  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState(name ?? "");
+  const noMail = local && mode === "forgot";
 
   return (
     <div className="w-full max-w-sm">
-      <h1 className="mb-6 text-title font-semibold">{title}</h1>
-      {state.notice ? (
+      <h1 className="title-type mb-6 text-2xl">{title}</h1>
+      {noMail ? (
+        <Notice>This site sends no email, so it cannot reset passwords. Ask the site owner.</Notice>
+      ) : state.notice ? (
         <Notice tone="success">{state.notice}</Notice>
       ) : (
         <form action={formAction} className="space-y-4">
           {next && <input type="hidden" name="next" value={next} />}
           {mode === "signup" && (
             <Field label="Name">
-              <Input name="name" autoComplete="name" maxLength={120} />
+              <Input name="name" autoComplete="name" maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </Field>
           )}
           {mode !== "reset" && (
             <Field label="Email">
-              <Input name="email" type="email" autoComplete="email" required />
+              <Input name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </Field>
           )}
           {mode !== "forgot" && (
@@ -54,7 +61,7 @@ export function AuthForm({ mode, next, initialError }: { mode: Mode; next?: stri
         </form>
       )}
 
-      {(mode === "login" || mode === "signup") && (
+      {!local && (mode === "login" || mode === "signup") && (
         <form action={signInWithGoogle} className="mt-3">
           <Button type="submit" variant="secondary" className="w-full">
             Continue with Google
@@ -65,9 +72,11 @@ export function AuthForm({ mode, next, initialError }: { mode: Mode; next?: stri
       <p className="mt-6 flex flex-wrap justify-between gap-2 text-sm text-muted">
         {mode === "login" ? (
           <>
-            <Link href="/forgot-password" className="underline">
-              Forgot password?
-            </Link>
+            {!local && (
+              <Link href="/forgot-password" className="underline">
+                Forgot password?
+              </Link>
+            )}
             <Link href="/signup" className="underline">
               Create an account
             </Link>

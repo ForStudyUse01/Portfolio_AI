@@ -6,7 +6,7 @@ export default function DashboardError({ reset }: { error: Error; reset: () => v
   return (
     <div role="alert" className="mx-auto max-w-md p-10 text-center">
       <h1 className="text-2xl font-semibold">This page could not load</h1>
-      <p className="mt-2 text-muted">Check your connection and try again. If it keeps happening, the database may need its migrations applied.</p>
+      <p className="mt-2 text-muted">Check your connection and try again. Your saved work is not affected.</p>
       <Button className="mt-4" onClick={reset}>
         Try again
       </Button>

@@ -14,7 +14,7 @@ const root = resolve(import.meta.dirname, "..");
 const work = join(root, ".preview");
 const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
 
-const SERVER_ONLY = ["middleware.ts", "app/api", "app/auth", "app/(auth)", "app/dashboard", "app/u", "app/preview", "app/dev", "app/setup"];
+const SERVER_ONLY = ["middleware.ts", "app/api", "app/files", "app/auth", "app/(auth)", "app/dashboard", "app/u", "app/preview", "app/dev", "app/setup"];
 
 rmSync(work, { recursive: true, force: true });
 for (const item of ["src", "public", "package.json", "tsconfig.json", "postcss.config.mjs"]) {

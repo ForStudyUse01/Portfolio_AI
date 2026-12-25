@@ -25,8 +25,13 @@ export default async function Resume() {
           ? { id: data.id, fileName: data.file_name, status: data.status, error: data.error, extraction: extraction?.success ? extraction.data : null }
           : null
       }
-      aiAvailable={ai.available}
-      aiNote={ai.provider === "mock" || !ai.available ? ai.detail : null}
+      aiNote={
+        !ai.available
+          ? "No AI model is connected, so your resume is read with simple rules. Check each field before you apply it."
+          : ai.provider === "mock"
+            ? ai.detail
+            : null
+      }
     />
   );
 }

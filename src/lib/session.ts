@@ -1,13 +1,13 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { aiStatus } from "@/lib/ai/providers";
-import { isSupabaseConfigured } from "@/lib/env";
+import { hasDatabase } from "@/lib/env";
 import { getPublishState, loadOrCreateDraft } from "@/lib/portfolio/repository";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 /** Server-side authorisation for every private page (middleware is only the first gate). */
 export async function requireUser() {
-  if (!isSupabaseConfigured()) redirect("/setup");
+  if (!hasDatabase()) redirect("/setup");
   const db = await createSupabaseServer();
   const { data } = await db.auth.getUser();
   if (!data.user) redirect("/login");
