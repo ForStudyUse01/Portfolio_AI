@@ -1,5 +1,7 @@
 # YourStory AI
 
+**Live app: <https://portfolio-ai-psi-eight.vercel.app>** (sign up, upload a resume, publish)
+
 Build a developer portfolio from a resume and GitHub work, then edit it by pointing at any element
 and saying what should change.
 
@@ -170,7 +172,8 @@ dashboard and editor while signed in.
 
 <https://forstudyuse01.github.io/Portfolio_AI/> is a static preview of the landing page, the template
 gallery and the data use page. **It is not the application:** there are no accounts, uploads, GitHub
-import, AI editing or publishing there. `.github/workflows/pages.yml` rebuilds it on every push to
+import, AI editing or publishing there. Use the [live app](https://portfolio-ai-psi-eight.vercel.app)
+for those (AI editing needs a model, see "AI model"). `.github/workflows/pages.yml` rebuilds it on every push to
 `main`; the repository's Pages source must be **GitHub Actions**. To build it locally, run
 `npm run preview:build` (output in `.preview/out`).
 
