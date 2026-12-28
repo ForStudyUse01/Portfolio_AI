@@ -15,7 +15,7 @@ const CONFIG = {
 } as const;
 
 /** `local`: the built-in database has no mail server and no Google sign-in, so neither is offered. */
-export function AuthForm({ mode, next, initialError, local, name }: { mode: Mode; next?: string; initialError?: string; local?: boolean; name?: string }) {
+export function AuthForm({ mode, next, initialError, local, google, name }: { mode: Mode; next?: string; initialError?: string; local?: boolean; google?: boolean; name?: string }) {
   const { title, action, submit } = CONFIG[mode];
   const [state, formAction, pending] = useActionState<AuthState, FormData>(action, { error: initialError });
   // Controlled, so a rejected attempt does not wipe what was typed (React resets forms after an action).
@@ -61,7 +61,7 @@ export function AuthForm({ mode, next, initialError, local, name }: { mode: Mode
         </form>
       )}
 
-      {!local && (mode === "login" || mode === "signup") && (
+      {!local && google && (mode === "login" || mode === "signup") && (
         <form action={signInWithGoogle} className="mt-3">
           <Button type="submit" variant="secondary" className="w-full">
             Continue with Google

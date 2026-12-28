@@ -17,6 +17,9 @@ export const isLocalDatabase = () =>
 
 export const hasDatabase = () => isLocalDatabase() || hasSupabase();
 
+/** Off until the Google provider is enabled in Supabase, or the button leads to an error page. */
+export const hasGoogleSignIn = () => process.env.GOOGLE_SIGN_IN === "true";
+
 export const SESSION_COOKIE = "ys_session";
 
 export function githubConfig() {

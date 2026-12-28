@@ -22,7 +22,13 @@ function fail(context: string, error: { message: string } | null) {
 }
 
 export async function loadDraft(db: SupabaseClient, userId: string): Promise<Draft | null> {
-  const { data: row, error } = await db.from("portfolios").select("*").eq("user_id", userId).maybeSingle();
+  // The signal stops Next.js answering the read after a create with the empty result from before it.
+  const { data: row, error } = await db
+    .from("portfolios")
+    .select("*")
+    .eq("user_id", userId)
+    .abortSignal(new AbortController().signal)
+    .maybeSingle();
   fail("load portfolio", error);
   if (!row) return null;
 

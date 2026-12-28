@@ -104,7 +104,8 @@ address. `LOCAL_DATA_DIR` moves the data folder.
    - Reset password: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
 6. **Google**: create an OAuth client in Google Cloud with the redirect URI
    `https://YOUR_REF.supabase.co/auth/v1/callback`, then paste the client ID and secret into
-   Supabase's Google provider.
+   Supabase's Google provider. The button stays hidden until you also set `GOOGLE_SIGN_IN=true`
+   where the app runs and redeploy.
 7. **Authentication → Rate limits**: review them. The app limits its own sign-in forms, but the anon
    key is public, so Supabase's limits are what protect its auth endpoints directly. Enable CAPTCHA
    there if you expect abuse.

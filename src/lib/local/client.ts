@@ -155,6 +155,10 @@ class Query implements PromiseLike<Result> {
     this.expect = "maybe";
     return this;
   }
+  /** Nothing to abort: there is no request. Callers use it on Supabase to get a fresh read. */
+  abortSignal() {
+    return this;
+  }
 
   then<A = Result, B = never>(
     resolve?: ((value: Result) => A | PromiseLike<A>) | null,
