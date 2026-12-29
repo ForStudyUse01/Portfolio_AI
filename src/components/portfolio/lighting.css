@@ -1,0 +1,48 @@
+/* Keep the light behind the copy and portraits, independent of the page texture. */
+.pf[data-lighting] {
+  --key-light: #ffaf57;
+  --rim-light: #08bdb7;
+  --light-angle: 118deg;
+}
+.pf[data-lighting="amber"] {
+  --key-light: #ffb044;
+  --rim-light: #ac4220;
+  --light-angle: 126deg;
+}
+.pf[data-lighting="moonlight"] {
+  --key-light: #8baaff;
+  --rim-light: #25dcd3;
+  --light-angle: 112deg;
+}
+.pf[data-lighting] header:is(.pf-section, .ds-id) {
+  isolation: isolate;
+}
+.pf[data-lighting] header.ds-id { position: relative; }
+.pf[data-lighting] header:is(.pf-section, .ds-id)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 58% 100% at 82% -14%, color-mix(in srgb, var(--key-light) 36%, transparent), transparent 87%),
+    linear-gradient(var(--light-angle), transparent 43%, color-mix(in srgb, var(--key-light) 10%, transparent) 55%, transparent 57% 60%, color-mix(in srgb, var(--key-light) 7%, transparent) 61%, transparent 76%),
+    radial-gradient(ellipse 38% 68% at 105% 73%, color-mix(in srgb, var(--rim-light) 26%, transparent), transparent),
+    radial-gradient(ellipse 75% 105% at 52% 45%, transparent 46%, rgb(7 10 21 / .13));
+  mask-image: linear-gradient(black 72%, transparent);
+}
+.pf[data-lighting] .st-wave {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 30%, transparent))
+          drop-shadow(0 0 22px color-mix(in srgb, var(--rim-light) 42%, transparent));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf[data-lighting][data-light-drift] header:is(.pf-section, .ds-id)::after {
+    animation: pf-light-drift 9s ease-in-out infinite alternate;
+  }
+}
+@keyframes pf-light-drift { from { opacity: .64; } to { opacity: 1; } }
+@media print, (forced-colors: active) {
+  .pf[data-lighting] header:is(.pf-section, .ds-id)::after { display: none; }
+  .pf[data-lighting] .st-wave { filter: none; }
+}

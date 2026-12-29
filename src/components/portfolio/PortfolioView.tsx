@@ -20,6 +20,7 @@ import { Journal } from "./templates/journal";
 import { Blueprint } from "./templates/blueprint";
 import { Studio } from "./templates/studio";
 import "./base.css";
+import "./lighting.css";
 import "./templates/studio.css";
 import "./templates/templates.css";
 import "./templates/more.css";
@@ -68,7 +69,9 @@ export function PortfolioView({
   // Large name styles shrink for long words instead of breaking them.
   const longestWord = Math.max(1, ...doc.profile.name.split(/[\s-]+/).map((word) => word.length));
   return (
-    <Root {...page} style={{ "--pf-word": longestWord, ...themeVars(doc.theme), ...page.style } as React.CSSProperties} data-motion={doc.theme.motion} data-backdrop={doc.theme.backdrop}>
+    <Root {...page} style={{ "--pf-word": longestWord, ...themeVars(doc.theme), ...page.style } as React.CSSProperties} data-motion={doc.theme.motion} data-backdrop={doc.theme.backdrop}
+      data-lighting={doc.theme.lighting === "off" ? undefined : doc.theme.lighting}
+      data-light-drift={!still && !editable && doc.theme.motion === "lively" ? "true" : undefined}>
       {!still && <Motion template={doc.templateId} level={doc.theme.motion} chrome={!editable} />}
       <Template ctx={ctx} />
       <footer className="pf-footer">

@@ -7,6 +7,8 @@ import type { PortfolioDoc, TemplateId } from "./schema";
  */
 export function samplePortfolio(templateId: TemplateId = "minimal"): PortfolioDoc {
   const doc = emptyPortfolio("Mira Okafor", templateId);
+  if (templateId === "signal") doc.theme.lighting = "moonlight";
+  if (templateId === "pressbook") doc.theme.lighting = "amber";
   return {
     ...doc,
     profile: {

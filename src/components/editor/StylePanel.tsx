@@ -72,6 +72,14 @@ export function ThemeControls({ doc, commit }: { doc: PortfolioDoc; commit: Comm
           <option value="lively">Lively</option>
         </Select>
       </Field>
+      <Field label="Cinematic lighting" hint="Lights the opening section. Choose Lively motion for a slow shift in brightness.">
+        <Select value={theme.lighting ?? "off"} onChange={(e) => set({ lighting: e.target.value as Theme["lighting"] }, "Changed cinematic lighting")}>
+          <option value="off">Off</option>
+          <option value="cinematic">Teal and amber</option>
+          <option value="amber">Golden hour</option>
+          <option value="moonlight">Moonlight</option>
+        </Select>
+      </Field>
       <Field label="Backdrop">
         <Select value={theme.backdrop} onChange={(e) => set({ backdrop: e.target.value as Theme["backdrop"] }, "Changed backdrop")}>
           <option value="plain">Plain</option>
