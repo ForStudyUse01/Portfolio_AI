@@ -142,6 +142,10 @@ export const Project = z.object({
   url: SafeUrl,
   repoUrl: SafeUrl,
   imageUrl: ImageUrl,
+  model: z.object({
+    url: z.string().max(600).regex(/^(?:https:\/\/[a-zA-Z0-9.:-]+\/storage\/v1\/object\/public|\/files)\/portfolio-models\/[a-zA-Z0-9_-]+\/[a-f0-9-]+\.glb$/),
+    name: short,
+  }).optional(),
   previewVideo: VideoUrl.optional(),
   previewTitle: short.optional(),
   previewPoster: ImageUrl.optional(),

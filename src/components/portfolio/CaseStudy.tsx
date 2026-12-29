@@ -5,6 +5,7 @@ import { findStudy } from "@/lib/portfolio/studies";
 import { ProjectUrls, Tech } from "./shared";
 import { projectClips } from "@/lib/portfolio/clips";
 import { VideoGallery } from "./VideoGallery";
+import { ModelViewer } from "./ModelViewer";
 import { ProjectGallery } from "./ProjectGallery";
 import "./base.css";
 import "./showcase.css";
@@ -37,6 +38,7 @@ export function CaseStudy({ doc, id, back }: { doc: PortfolioDoc; id: string; ba
           </div>
         </header>
         {images[0] && <img className="pf-study-image" src={images[0]} alt={project.title + " cover"} />}
+        {project.model && <ModelViewer src={project.model.url} title={project.title} poster={images[0]} />}
         {images.length > 0 && <ProjectGallery title={project.title} images={images} />}
         {sections.map((key, i) => (
           <div key={key}>

@@ -310,7 +310,7 @@ function rpc(actor: Actor, name: string, args: Row): Result {
 }
 
 const SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/;
-const BUCKETS = ["resumes", "media", "portfolio-videos"];
+const BUCKETS = ["resumes", "media", "portfolio-videos", "portfolio-models"];
 
 /** Where a stored file lives, or null when the name could reach outside its bucket. */
 export function filePath(bucket: string, name: string): string | null {

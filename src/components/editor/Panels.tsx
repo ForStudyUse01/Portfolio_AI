@@ -10,8 +10,9 @@ import { MAX_IMAGE_BYTES } from "@/lib/files";
 import { newId } from "@/lib/portfolio/defaults";
 import { isSafeUrl, isVideoUrl, type PortfolioDoc } from "@/lib/portfolio/schema";
 import { clipFields, projectClips } from "@/lib/portfolio/clips";
+import { ModelEditor } from "./ModelEditor";
 import { VideoEditor } from "./VideoEditor";
-import type { EditorBackend } from "./backend";
+import { apiBackend, type EditorBackend } from "./backend";
 import type { Commit } from "./StylePanel";
 
 const IconButton = ({ label, ...props }: React.ComponentProps<typeof Button> & { label: string }) => (
@@ -340,6 +341,8 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
           {!item.isPrivate && <UrlInput label="Code link" value={item.repoUrl} onCommit={(repoUrl) => set({ repoUrl }, "repo")} />}
           <UrlInput video label="Project preview video URL" value={item.previewVideo ?? ""} onCommit={(previewVideo) =>
             set(previewVideo ? { previewVideo, previewPoster: "", previewTrim: undefined, previewCaptions: undefined, previewChapters: undefined } : clipFields(projectClips(item).slice(1)), "previewVideo")} />
+          <ModelEditor model={item.model} poster={item.imageUrl} enabled={backend === apiBackend}
+            onChange={model => set({ model }, "model")} />
           <VideoEditor clips={projectClips(item)} backend={backend} onChange={(clips) => set(clipFields(clips), "clips")} />
           <details className="border-y border-line py-2">
             <summary className="cursor-pointer font-semibold">Case study</summary>

@@ -15,7 +15,7 @@ function contentSecurityPolicy(nonce: string) {
     `img-src 'self' data: blob: https:`,
     "media-src 'self' https: blob:",
     "font-src 'self'",
-    `connect-src 'self' ${supabase}${dev ? " ws:" : ""}`,
+    `connect-src 'self' blob: ${supabase}${dev ? " ws:" : ""}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
     // Supabase is listed because Google sign-in redirects through it.

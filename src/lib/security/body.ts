@@ -1,5 +1,5 @@
 /** Read a bounded body even when a proxy omits the Content-Length header. */
-export async function readBoundedBody(request: Request, maxBytes: number): Promise<Uint8Array<ArrayBuffer> | null> {
+export async function readBoundedBody(request: Pick<Request, "headers" | "body">, maxBytes: number): Promise<Uint8Array<ArrayBuffer> | null> {
   const declared = Number(request.headers.get("content-length"));
   if (declared > maxBytes) return null;
   if (!request.body) return new Uint8Array();

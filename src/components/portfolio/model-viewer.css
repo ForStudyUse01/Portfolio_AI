@@ -1,0 +1,36 @@
+.pf-model-trigger {
+  display: inline-flex; align-items: center; gap: .45rem;
+  min-height: 2.75rem; padding: .35rem .65rem; border: 1px solid currentColor;
+  border-radius: .4rem; cursor: pointer; font-weight: 600;
+}
+.pf-model dialog {
+  margin: auto; width: min(96vw, 72rem); max-height: 96dvh; padding: clamp(.75rem, 2.5vw, 1.5rem);
+  border: 1px solid #343d43; border-radius: .75rem;
+  background: #171d21; color: #f4f5f3; font: 1rem/1.4 system-ui, sans-serif;
+}
+.pf-model dialog::backdrop { background: #05080de8; }
+.pf-model dialog > .pf-model-header {
+  display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+  margin-bottom: .65rem; padding: 0; animation: none;
+}
+.pf .pf-model-header h2, .pf-model-header h2 { font: 650 clamp(1.15rem, 3vw, 1.8rem)/1.2 system-ui, sans-serif; }
+.pf-model-stage {
+  position: relative; height: min(63dvh, 40rem); min-height: 10rem; overflow: hidden;
+  border-radius: .45rem; background: radial-gradient(ellipse at 50% 42%, #4b5e66, #252f35 52%, #141b20 90%);
+}
+.pf-model-canvas { position: absolute; inset: 0; }
+.pf-model-canvas canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.pf-model-canvas canvas:active { cursor: grabbing; }
+.pf-model-poster { width: 100%; height: 100%; object-fit: contain; opacity: .48; }
+.pf-model-message { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .5rem; padding: 1rem; text-align: center; pointer-events: none; }
+.pf-model-message button { pointer-events: auto; }
+.pf-model-tools { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .65rem; }
+.pf-model dialog button {
+  display: inline-grid; place-items: center; min-width: 44px; min-height: 44px;
+  padding-inline: .65rem; border: 1px solid #7b888e; border-radius: .4rem; cursor: pointer;
+}
+.pf-model dialog button:hover, .pf-model dialog button[aria-pressed="true"] { background: #3e4c53; }
+.pf-model dialog button:disabled { cursor: default; opacity: .45; }
+.pf-model dialog button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pf-model-hint { margin-top: .55rem; color: #cbd4d8; font-size: .875rem; }
+html:has(.pf-model dialog[open]) { overflow: hidden; }

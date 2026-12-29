@@ -38,5 +38,32 @@ export function demoPortfolio(id: TemplateId) {
       trace.imageUrl = asset("/tracepaper-sample.webp");
     }
   }
+  if (id === "daylight") {
+    const lamp = doc.projects[0];
+    if (lamp) {
+      doc.projects.splice(1, 0, {
+        ...lamp,
+        id: "orbit-lamp",
+        title: "Orbit Lamp",
+        description: "A compact desk lamp with two concentric shades around a green glass globe.",
+        tech: ["3D modeling", "Product design"],
+        model: { url: asset("/orbit-lamp.glb"), name: "Orbit Lamp" },
+        imageUrl: "",
+        gallery: [],
+        url: "",
+        repoUrl: "",
+        previewVideo: undefined,
+        previewPoster: undefined,
+        previewCaptions: undefined,
+        previewChapters: undefined,
+        videoGallery: [],
+        caseStudy: {
+          challenge: "Design a desk light that feels like a small object even when viewed from across the room.",
+          approach: "Two thin metal rings frame the glass globe. A low, wide base carries the visual weight and balances the open upper half.",
+          outcome: "The model can be inspected from every side. Rotate it to see how the rings overlap and how the stem connects to the base.",
+        },
+      });
+    }
+  }
   return doc;
 }
