@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import type { PortfolioDoc } from "@/lib/portfolio/schema";
 import { findStudy } from "@/lib/portfolio/studies";
 import { ProjectUrls, Tech } from "./shared";
+import { projectClips } from "@/lib/portfolio/clips";
+import { VideoGallery } from "./VideoGallery";
 import { ProjectGallery } from "./ProjectGallery";
 import "./base.css";
 import "./showcase.css";
@@ -41,7 +43,7 @@ export function CaseStudy({ doc, id, back }: { doc: PortfolioDoc; id: string; ba
               <h2><small>0{i + 1}</small>{key}</h2>
               <p>{project.caseStudy![key]}</p>
             </section>
-            {i === 0 && project.previewVideo && <video controls muted playsInline preload="metadata" src={project.previewVideo} aria-label={project.title + " demonstration"} />}
+            {i === 0 && project.previewVideo && <VideoGallery title={project.title} clips={projectClips(project)} />}
             {images[i + 1] && <img className="pf-study-image" loading="lazy" src={images[i + 1]} alt={project.title + " detail " + (i + 1)} />}
           </div>
         ))}

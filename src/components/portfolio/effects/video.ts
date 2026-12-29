@@ -1,7 +1,7 @@
 import { asset } from "@/lib/preview";
 import { clamp, layer, onScroll, onVisible, viewport, watch } from "./runtime";
 
-export function mountVideo(root: HTMLElement, kind: string, mode: "scroll" | "loop", url?: string) {
+export function mountVideo(root: HTMLElement, kind: string, mode: "scroll" | "loop", url?: string, poster?: string) {
   const src = kind === "custom" ? url : asset("/aurora-flow.mp4");
   if (!src) return;
   return watch(root, "header.pf-section, header.ds-id", (hero) => {
@@ -9,6 +9,10 @@ export function mountVideo(root: HTMLElement, kind: string, mode: "scroll" | "lo
     hero.append(host);
     host.dataset.tone = kind;
     const video = document.createElement("video");
+    if (kind === "custom" && poster) {
+      video.poster = poster;
+      host.dataset.ready = "";
+    }
     video.muted = true;
     video.playsInline = true;
     video.loop = mode === "loop";

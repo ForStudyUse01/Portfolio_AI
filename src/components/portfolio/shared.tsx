@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { projectClips } from "@/lib/portfolio/clips";
 import { VideoPreview } from "./VideoPreview";
 import { hasStudy } from "@/lib/portfolio/studies";
 import { ProjectGallery } from "./ProjectGallery";
@@ -142,7 +143,7 @@ export function ProjectLinks({ project, caseBase }: { caseBase?: string; project
   return (
     <>
       {imageUrl && <ProjectGallery title={title} images={[imageUrl, ...(gallery ?? [])]} />}
-      {project.previewVideo && caseBase && <VideoPreview title={title} src={project.previewVideo} />}
+      {project.previewVideo && caseBase && <VideoPreview title={title} clips={projectClips(project)} />}
       {caseBase && hasStudy(project) && <Link className="pf-study-link" href={caseBase + project.id}>Read case study ↗</Link>}
       <ProjectUrls url={url} repoUrl={repoUrl} />
     </>

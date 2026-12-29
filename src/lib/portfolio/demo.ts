@@ -13,6 +13,9 @@ export function demoPortfolio(id: TemplateId) {
     ledger.imageUrl = asset("/ledger-volume.svg");
     ledger.gallery = [asset("/ledger-audit.svg")];
     ledger.previewVideo = asset("/ledger-demo.mp4");
+    ledger.previewTitle = "Transaction volume";
+    ledger.previewPoster = asset("/ledger-volume.svg");
+    ledger.videoGallery = [{ title: "Audit history", url: asset("/ledger-audit.mp4"), poster: asset("/ledger-audit.svg") }];
     ledger.caseStudy = {
       challenge: "A payment timed out. The client retried it, and the ledger recorded two credits. The support team could see the balance, but they couldn’t explain which request had changed it.",
       approach: "I gave each payment a stable reference and recorded its debit and credit together in a single database transaction. A retry with the same reference returns the original receipt.\n\nFor support, I built a chronological view that shows the balance after each entry. The chart above shows activity by day. The audit log below follows one account.",

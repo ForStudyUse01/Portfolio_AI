@@ -27,7 +27,7 @@ export function buildPublicSnapshot(doc: PortfolioDoc): PortfolioDoc {
   return {
     ...doc,
     theme: visible.has("hero") && doc.theme.videoBackground === "custom"
-      ? doc.theme : { ...doc.theme, videoUrl: undefined },
+      ? doc.theme : { ...doc.theme, videoUrl: undefined, videoPoster: undefined },
     sections,
     projects,
     experience: visible.has("experience") ? doc.experience : [],

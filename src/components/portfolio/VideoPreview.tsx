@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-export function VideoPreview({ title, src }: { title: string; src: string }) {
+import type { Clip } from "@/lib/portfolio/clips";
+import { VideoGallery } from "./VideoGallery";
+
+export function VideoPreview({ title, clips }: { title: string; clips: Clip[] }) {
+  const { url: src, poster } = clips[0]!;
   const ref = useRef<HTMLDialogElement>(null);
   const visual = useRef<HTMLElement | null>(null);
   const [hover, setHover] = useState(false);
@@ -33,17 +37,20 @@ export function VideoPreview({ title, src }: { title: string; src: string }) {
       window.removeEventListener("scroll", leave, true);
     };
   }, []);
-  const teaser = hover && !open && !error && <video className="pf-teaser" src={src} muted autoPlay playsInline aria-hidden="true" onError={() => setError(true)} />;
+  const teaser = hover && !open && !error && <video className="pf-teaser" poster={poster || undefined} src={src} muted autoPlay playsInline aria-hidden="true" onError={() => setError(true)} />;
   return (
     <div className="pf-preview">
       <button className="pf-preview-trigger" type="button" aria-haspopup="dialog" onClick={() => {
         setError(false); setHover(false); setOpen(true); ref.current?.showModal();
-      }}>▶ Play preview</button>
+      }}>
+        {poster && <img className="pf-video-poster" src={poster} alt="" />}
+        <span>▶ Play preview</span>
+        {clips.length > 1 && <small>{clips.length} videos</small>}
+      </button>
       {teaser && visual.current ? createPortal(teaser, visual.current) : teaser}
       <dialog ref={ref} aria-label={title + " preview"} onClose={() => setOpen(false)}>
         <div><strong>{title}</strong><button type="button" onClick={() => ref.current?.close()}>Close</button></div>
-        {open && (error ? <p role="status">This video could not load. <button type="button" onClick={() => setError(false)}>Retry</button></p> :
-          <video src={src} aria-label={title + " video"} controls autoPlay muted playsInline onError={() => setError(true)} />)}
+        {open && <VideoGallery clips={clips} title={title} startPlaying />}
       </dialog>
     </div>
   );

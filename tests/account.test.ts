@@ -27,10 +27,11 @@ describe("account deletion", () => {
   it("removes nested and paginated files and nobody else's", async () => {
     const files = {
       resumes: ["u1/a.pdf", "u1/deep/er/b.pdf", "u2/keep.pdf"],
+      "portfolio-videos": ["u1/demo.mp4", "u2/keep.webm"],
       media: Array.from({ length: 230 }, (_, i) => `u1/${i}.png`),
     };
     await removeUserFiles(fakeStorage(files), "u1");
-    expect(files).toEqual({ resumes: ["u2/keep.pdf"], media: [] });
+    expect(files).toEqual({ resumes: ["u2/keep.pdf"], media: [], "portfolio-videos": ["u2/keep.webm"] });
   });
 });
 

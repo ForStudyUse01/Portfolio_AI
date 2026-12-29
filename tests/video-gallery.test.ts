@@ -1,0 +1,35 @@
+import { it, expect } from "vitest";
+import { videoType } from "@/lib/video";
+import { clipFields, projectClips } from "@/lib/portfolio/clips";
+import { samplePortfolio } from "@/lib/portfolio/sample";
+import { Project } from "@/lib/portfolio/schema";
+import { buildPublicSnapshot } from "@/lib/portfolio/publish";
+
+it("accepts MP4 and WebM headers and rejects arbitrary files", () => {
+  expect(videoType(new TextEncoder().encode("0000ftypisom"))).toBe("video/mp4");
+  expect(videoType(new Uint8Array([26,69,223,163,0,0,0,0,0,0,0,0]))).toBe("video/webm");
+  expect(videoType(new Uint8Array(20))).toBeNull();
+  expect(videoType(new Uint8Array())).toBeNull();
+});
+
+it("preserves posters and titles through a lead swap, removal and reload", () => {
+  const project = samplePortfolio().projects[0]!;
+  const clips = ["a","b"].map(title => ({ title, url: "https://example.org/"+title+".mp4", poster: "https://example.org/"+title+".jpg" }));
+  const saved = Project.parse({ ...project, ...clipFields([...clips].reverse()) });
+  expect(saved.previewTitle).toBe("b");
+  expect(projectClips(saved)).toEqual([...clips].reverse());
+  expect(projectClips({ ...saved, ...clipFields([]) })).toEqual([]);
+  expect(Project.safeParse({ ...project, ...clipFields(Array(7).fill(clips[0])) }).success).toBe(false);
+});
+
+it("keeps older preview links playable and excludes hidden videos and posters", () => {
+  const doc = samplePortfolio();
+  const p = doc.projects[0]!;
+  p.previewVideo = "https://example.org/legacy.mp4";
+  expect(projectClips(p)[0]?.url).toBe(p.previewVideo);
+  p.videoGallery = [{ title: "Teaser", url: "https://example.org/clip.mp4", poster: "https://example.org/poster.png" }];
+  p.visible = false;
+  doc.theme.videoPoster = "https://example.org/background.png";
+  doc.theme.videoBackground = "off";
+  expect(JSON.stringify(buildPublicSnapshot(doc))).not.toContain("example.org");
+});

@@ -34,6 +34,7 @@ export interface EditorBackend {
   draftCopy(doc: PortfolioDoc): Promise<Proposal>;
   resolve(id: string, status: "applied" | "discarded"): Promise<void>;
   revisions(): Promise<Revision[]>;
+  uploadVideo(file: File, progress: (percent: number) => void, signal: AbortSignal): Promise<string>;
   uploadImage(file: File): Promise<string>;
   publish(slug: string): Promise<PublishInfo>;
   setVisibility(isPublic: boolean): Promise<PublishInfo>;
@@ -47,6 +48,10 @@ export const apiBackend: EditorBackend = {
     await api("/api/ai/edit", { method: "PATCH", body: { id, status } });
   },
   revisions: async () => (await api<{ revisions: Revision[] }>("/api/portfolio/revisions")).revisions,
+  uploadVideo: async (file, progress, signal) => {
+    const { uploadVideo } = await import("./uploadVideo");
+    return uploadVideo(file, progress, signal);
+  },
   uploadImage: async (file) => {
     const form = new FormData();
     form.set("file", file);
@@ -88,6 +93,7 @@ export const playgroundBackend: EditorBackend = {
   },
   resolve: async () => {},
   revisions: async () => [],
+  uploadVideo: async () => { throw new Error("Uploads are not available in the playground."); },
   uploadImage: async () => {
     throw new Error("Uploads are not available in the playground.");
   },

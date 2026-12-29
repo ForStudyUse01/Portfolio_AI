@@ -1,7 +1,7 @@
 /** Removing a person's stored files before their account is deleted. */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export const USER_BUCKETS = ["resumes", "media"] as const;
+export const USER_BUCKETS = ["resumes", "media", "portfolio-videos"] as const;
 
 /**
  * Storage lists one folder level at a time, and the storage policies allow an

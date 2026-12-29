@@ -9,6 +9,8 @@ import { cn } from "@/lib/cn";
 import { MAX_IMAGE_BYTES } from "@/lib/files";
 import { newId } from "@/lib/portfolio/defaults";
 import { isSafeUrl, isVideoUrl, type PortfolioDoc } from "@/lib/portfolio/schema";
+import { clipFields, projectClips } from "@/lib/portfolio/clips";
+import { VideoEditor } from "./VideoEditor";
 import type { EditorBackend } from "./backend";
 import type { Commit } from "./StylePanel";
 
@@ -275,12 +277,16 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
             <option value="off">Off</option>
             <option value="aurora">Aurora</option>
             <option value="sunset">Amber silk</option>
-            <option value="custom">Your video URL</option>
+            <option value="custom">Upload or link a video</option>
           </Select>
         </Field>
         {doc.theme.videoBackground === "custom" && (
-          <UrlInput video label="Background video URL" value={doc.theme.videoUrl ?? ""} onCommit={(videoUrl) =>
-            commit({ ...doc, theme: { ...doc.theme, videoUrl } }, "Changed video link", "theme:videoUrl")} />
+          <>
+            <UrlInput video label="Background video URL" value={doc.theme.videoUrl ?? ""} onCommit={(videoUrl) =>
+              commit({ ...doc, theme: { ...doc.theme, videoUrl, videoPoster: "" } }, "Changed video link", "theme:videoUrl")} />
+            <VideoEditor backend={backend} background clips={doc.theme.videoUrl ? [{ url: doc.theme.videoUrl, poster: doc.theme.videoPoster ?? "", title: "" }] : []}
+              onChange={([clip]) => commit({ ...doc, theme: { ...doc.theme, videoUrl: clip?.url ?? "", videoPoster: clip?.poster ?? "" } }, "Changed background video")} />
+          </>
         )}
         {doc.theme.videoBackground && doc.theme.videoBackground !== "off" && (
           <Field label="Background playback" hint="Use a short, public HTTPS MP4 or WebM. Scroll playback works best with frequent keyframes.">
@@ -332,8 +338,9 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
           {joined("Technologies", item.tech, ",", (tech) => set({ tech: tech.slice(0, 20).map((t) => t.slice(0, 60)) }, "tech"))}
           <UrlInput label="Live link" value={item.url} onCommit={(url) => set({ url }, "url")} />
           {!item.isPrivate && <UrlInput label="Code link" value={item.repoUrl} onCommit={(repoUrl) => set({ repoUrl }, "repo")} />}
-          <UrlInput video label="Project preview video URL" value={item.previewVideo ?? ""} onCommit={(previewVideo) => set({ previewVideo }, "previewVideo")} />
-          <p className="text-xs text-muted">Use a public, direct HTTPS MP4 or WebM link. Video links are visible to visitors.</p>
+          <UrlInput video label="Project preview video URL" value={item.previewVideo ?? ""} onCommit={(previewVideo) =>
+            set(previewVideo ? { previewVideo, previewPoster: "" } : clipFields(projectClips(item).slice(1)), "previewVideo")} />
+          <VideoEditor clips={projectClips(item)} backend={backend} onChange={(clips) => set(clipFields(clips), "clips")} />
           <details className="border-y border-line py-2">
             <summary className="cursor-pointer font-semibold">Case study</summary>
             <p className="my-2 text-xs text-muted">Fill in any section to create a case study page. Save and open the full preview to read it.</p>

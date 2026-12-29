@@ -46,3 +46,31 @@ html:has(.pf-preview dialog[open]) { overflow: hidden; }
     @keyframes pf-study-reveal { from { clip-path: inset(4% 8% 0); } to { clip-path: inset(0); } }
   }
 }
+
+.pf-preview-trigger { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+.pf .pf-preview-trigger .pf-video-poster { width: 4.5rem; height: 2.85rem; object-fit: cover; border-radius: .25rem; }
+.pf-preview-trigger small { font-weight: 400; }
+.pf-preview dialog > .pf-videos, .pf .pf-videos { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: .65rem; margin: 0; }
+.pf-video-screen { display: grid; place-items: center; background: #090a0d; color: white; touch-action: pan-y pinch-zoom; overflow: hidden; }
+.pf .pf-video-screen video { width: 100%; max-height: min(68dvh, calc(100dvh - 14rem)); object-fit: contain; aspect-ratio: 16/9; background: #090a0d; }
+.pf-video-controls { display: flex; justify-content: space-between; align-items: center; gap: .65rem; text-align: center; }
+.pf .pf-videos button { min-height: 44px; min-width: 44px; cursor: pointer; text-decoration: none; }
+.pf .pf-videos button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.pf-video-controls button { font-size: 1.5rem; border: 1px solid; border-radius: 50%; }
+.pf-video-strip { display: flex; justify-content: safe center; gap: .6rem; overflow-x: auto; padding: 4px; }
+.pf-video-strip button { flex: none; border: 1px solid transparent; padding: 3px; width: clamp(68px, 12vw, 124px); aspect-ratio: 16/10; opacity: .6; }
+.pf-video-strip button:is([aria-pressed="true"],:hover) { opacity: 1; border-color: currentColor; }
+.pf .pf-video-strip img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-height: 490px) {
+  .pf .pf-video-screen video { max-height: 54dvh; }
+  .pf-video-strip { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf:not([data-motion="none"]) .pf-video-screen video { animation: pf-film-in 560ms cubic-bezier(.2,.8,.25,1); }
+  .pf:not([data-motion="none"]) .pf-preview dialog[open]::backdrop { animation: pf-film-shade 300ms ease-out; }
+  @keyframes pf-film-in {
+    from { clip-path: inset(14% 0); opacity: .3; transform: scale(1.045); }
+    to { clip-path: inset(0); opacity: 1; transform: scale(1); }
+  }
+  @keyframes pf-film-shade { from { opacity: 0; } }
+}
