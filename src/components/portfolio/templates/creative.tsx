@@ -1,3 +1,4 @@
+import { ProjectShowcase } from "../ProjectShowcase";
 import type { CSSProperties } from "react";
 import type { Section } from "@/lib/portfolio/schema";
 import { Marquee } from "@/components/visual/animations/marquee";
@@ -50,6 +51,7 @@ export function Creative({ ctx }: TemplateProps) {
           </div>
         );
       case "projects":
+        if (ctx.showcase) return <ProjectShowcase ctx={ctx} />;
         return (
           <div className="pf-grid cr-deck">
             {doc.projects.filter((p) => p.visible).map((p, i) => (

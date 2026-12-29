@@ -1,3 +1,4 @@
+import { ProjectShowcase } from "../ProjectShowcase";
 import type { Section } from "@/lib/portfolio/schema";
 import { LaptopStage } from "@/components/visual/3d-scenes/LaptopStage";
 import {
@@ -35,6 +36,7 @@ export function Obsidian({ ctx }: TemplateProps) {
           </div>
         );
       case "projects":
+        if (ctx.showcase) return <ProjectShowcase ctx={ctx} />;
         return (
           <div className="pf-grid ob-projects">
             {doc.projects.filter((p) => p.visible).map((p) => (

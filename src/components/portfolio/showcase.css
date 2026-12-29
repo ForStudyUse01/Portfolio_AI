@@ -1,0 +1,56 @@
+.pf-reel { min-width: 0; max-width: 100%; position: relative; }
+.pf-reel[data-pinned] .pf-reel-panel { position: sticky; top: var(--rail-top); }
+.pf-reel-panel { min-width: 0; container: reel / inline-size; }
+.pf-reel-controls { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; font: .875rem monospace; }
+.pf-reel-meter { flex: 1; height: 2px; background: var(--pf-line); }
+.pf-reel-meter::before { content: ""; display: block; height: 100%; background: var(--pf-ink); transform-origin: left; transform: scaleX(var(--project-progress, 0)); }
+.pf-reel-controls button { display: grid; place-items: center; border: 1px solid; border-radius: 50%; width: 44px; height: 44px; cursor: pointer; }
+.pf-reel-controls button:disabled { opacity: .38; cursor: default; }
+.pf-reel-controls button:enabled:hover { background: var(--pf-ink); color: var(--pf-bg); }
+.pf-reel :is(button, .pf-reel-track):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.pf-reel-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.pf-reel[data-pinned] .pf-reel-track { overflow-x: hidden; scroll-snap-type: none; }
+.pf-reel .pf-slide { display: grid; flex: 0 0 100%; min-width: 0; grid-template-columns: minmax(0,1fr); gap: 1.5rem; scroll-snap-align: start; align-content: start; padding: .5rem .25rem 1.25rem; }
+.pf-slide-copy { min-width: 0; display: grid; gap: .8rem; align-content: center; }
+.pf-slide-visual { align-self: center; min-width: 0; transform: perspective(1100px) rotateY(calc(var(--turn, 0) * -30deg)) scale(calc(1 - .13 * max(var(--turn, 0), -1 * var(--turn, 0)))); }
+.pf .pf-reel .pf-slide-visual :is(.pf-shot,.pf-cover) { display: grid; width: 100%; aspect-ratio: 16 / 10; margin: 0; max-height: 55svh; object-fit: cover; }
+.pf .pf-reel .pf-slide-copy h3 { font-size: calc(clamp(1.8rem, 4.4cqi, 4rem) * var(--s, 1)); letter-spacing: -.035em; }
+@container reel (min-width: 680px) {
+  .pf-reel .pf-slide { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 4cqi; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) { .pf-slide-visual { transform: none; } }
+@media print {
+  .pf .pf-reel { height: auto !important; }
+  .pf-reel .pf-reel-panel { position: static; }
+  .pf-reel .pf-reel-track { display: block; overflow: visible; }
+  .pf-reel-controls { display: none; }
+  .pf-slide-visual { transform: none; }
+}
+
+/* Top-layer dialog keeps image controls outside card transforms and clipping. */
+.pf .pf-gallery dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: .65rem;
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  padding: max(1rem, env(safe-area-inset-top)) clamp(.8rem, 3vw, 3rem) max(.8rem, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at center, #202229, #090a0d 80%);
+  border: 0;
+  overscroll-behavior: contain;
+}
+.pf .pf-gallery dialog .pf-gallery-stage { min-height: 0; min-width: 0; height: auto; }
+.pf .pf-gallery dialog strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.pf .pf-gallery dialog > div { min-width: 0; }
+.pf .pf-gallery dialog .pf-filmstrip { display: flex; gap: .45rem; justify-content: safe center; overflow-x: auto; padding: 4px; }
+.pf .pf-gallery dialog .pf-filmstrip button { flex: none; width: clamp(44px, 8vw, 88px); height: clamp(44px, 7vh, 60px); padding: 3px; border: 1px solid transparent; opacity: .58; }
+.pf .pf-gallery dialog .pf-filmstrip button:is(:hover, [aria-pressed="true"]) { border-color: currentColor; opacity: 1; }
+.pf .pf-gallery dialog .pf-filmstrip img { object-fit: cover; }
+@media (max-height: 490px) {
+  .pf .pf-gallery dialog .pf-filmstrip { display: none; }
+  .pf .pf-gallery dialog[open] { gap: 0; padding-block: .25rem; }
+}
+.pf-reel-controls .pf-skip-reel { display: none; }
+.pf-reel[data-pinned] .pf-skip-reel { display: block; width: auto; border: 0; border-radius: 0; padding-inline: .6rem; text-decoration: underline; text-underline-offset: .25em; }

@@ -53,7 +53,7 @@ export function Gallery({ ctx }: TemplateProps) {
             className={`gl-section gl-${s.type}`}
             project={project}
             lead={
-              s.type === "projects" && works.length > 2 ? (
+              s.type === "projects" && !ctx.showcase && works.length > 2 ? (
                 <nav className="gl-strip" aria-label="Works">
                   <ol>
                     {works.map((p) => (

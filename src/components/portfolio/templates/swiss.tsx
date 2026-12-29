@@ -1,3 +1,4 @@
+import { ProjectShowcase } from "../ProjectShowcase";
 import type { ReactNode } from "react";
 import type { Section } from "@/lib/portfolio/schema";
 import {
@@ -37,6 +38,7 @@ export function Swiss({ ctx }: TemplateProps) {
           </div>
         );
       case "projects":
+        if (ctx.showcase) return <ProjectShowcase ctx={ctx} />;
         return (
           <div className="pf-grid sw-projects">
             {doc.projects.filter((p) => p.visible).map((p) => (

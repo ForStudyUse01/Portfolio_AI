@@ -1,3 +1,4 @@
+import { ProjectShowcase } from "../ProjectShowcase";
 import { Fragment } from "react";
 import type { Section } from "@/lib/portfolio/schema";
 import { AnimatedSpan, Terminal, TypingAnimation } from "@/components/visual/hero/terminal";
@@ -77,6 +78,7 @@ export function Brutalist({ ctx }: TemplateProps) {
           </dl>
         );
       case "projects":
+        if (ctx.showcase) return <ProjectShowcase ctx={ctx} />;
         return (
           <div className="pf-grid br-projects">
             {doc.projects.filter((p) => p.visible).map((p) => (

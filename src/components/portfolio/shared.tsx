@@ -7,6 +7,8 @@ import { resolveStyle } from "./style";
 export interface RenderContext {
   doc: PortfolioDoc;
   splitText?: boolean;
+  fullPage?: boolean;
+  showcase?: boolean;
   /** Adds selection metadata. Always false on public pages. */
   editable: boolean;
   /** Element ids touched by a pending AI proposal. */

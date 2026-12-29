@@ -2,6 +2,7 @@
  * Section markup shared by the newer templates. Each template decides the layout
  * and styles these class names; the edit boundaries stay the same everywhere.
  */
+import { ProjectShowcase } from "../ProjectShowcase";
 import type { ReactNode } from "react";
 import type { Project, Section } from "@/lib/portfolio/schema";
 import {
@@ -70,6 +71,7 @@ export function SectionBody({ ctx, s, project, fold }: { ctx: RenderContext; s: 
         </dl>
       );
     case "projects":
+      if (ctx.showcase) return <ProjectShowcase ctx={ctx} />;
       return (
         <div className="pf-grid x-projects">
           {doc.projects

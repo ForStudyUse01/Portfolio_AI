@@ -73,6 +73,12 @@ export function ThemeControls({ doc, commit }: { doc: PortfolioDoc; commit: Comm
         </Select>
       </Field>
       <Switch
+        label="Horizontal project showcase"
+        checked={theme.horizontalProjects ?? false}
+        onChange={(horizontalProjects) => set({ horizontalProjects }, "Toggled horizontal projects")}
+      />
+      <p className="text-xs text-muted">Show two or more projects side by side. The full preview pins them as you scroll on larger screens. Enable 3D depth for rotating covers.</p>
+      <Switch
         label="Cinematic scrolling"
         checked={theme.cinematicScroll ?? false}
         onChange={(cinematicScroll) => set({ cinematicScroll }, "Toggled cinematic scrolling")}

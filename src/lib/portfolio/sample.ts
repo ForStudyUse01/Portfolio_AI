@@ -9,6 +9,7 @@ export function samplePortfolio(templateId: TemplateId = "minimal"): PortfolioDo
   const doc = emptyPortfolio("Mira Okafor", templateId);
   if (templateId === "signal" || templateId === "pressbook") {
     doc.theme.depth3d = true;
+    doc.theme.horizontalProjects = true;
     doc.theme.cinematicScroll = true;
     doc.theme.pointerEffects = true;
     doc.theme.pageTransitions = true;

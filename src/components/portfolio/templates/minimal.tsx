@@ -1,3 +1,4 @@
+import { ProjectShowcase } from "../ProjectShowcase";
 import { Fragment, type ReactNode } from "react";
 import type { Project, Section } from "@/lib/portfolio/schema";
 import { Safari } from "@/components/visual/illustrations/safari";
@@ -56,6 +57,7 @@ export function Minimal({ ctx }: TemplateProps) {
           </dl>
         );
       case "projects":
+        if (ctx.showcase) return <ProjectShowcase ctx={ctx} />;
         return (
           <div className="pf-grid mn-projects">
             {doc.projects.filter((p) => p.visible).map((p) => (

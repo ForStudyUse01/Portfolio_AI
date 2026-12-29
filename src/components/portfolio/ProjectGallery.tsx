@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 export function ProjectGallery({ title, images }: { title: string; images: string[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
+  const [open, setOpen] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const [failed, setFailed] = useState<string>();
   const count = images.length;
@@ -15,10 +16,10 @@ export function ProjectGallery({ title, images }: { title: string; images: strin
   }
   return (
     <div className="pf-gallery">
-      <button type="button" aria-haspopup="dialog" onClick={() => { setFailed(undefined); setIndex(0); dialog.current?.showModal(); }}>
+      <button type="button" aria-haspopup="dialog" onClick={() => { setFailed(undefined); setIndex(0); setOpen(true); dialog.current?.showModal(); }}>
         {count === 1 ? "View image" : `View all ${count} images`}
       </button>
-      <dialog ref={dialog} aria-label={title + " images"} onClick={(event) => {
+      <dialog ref={dialog} aria-label={title + " images"} onClose={() => setOpen(false)} onClick={(event) => {
         if (event.target !== event.currentTarget) return;
         const rect = event.currentTarget.getBoundingClientRect();
         const { clientX: x, clientY: y } = event;
@@ -53,6 +54,16 @@ export function ProjectGallery({ title, images }: { title: string; images: strin
               onError={() => setFailed(images[current])} />
           )}
         </section>
+        {open && count > 1 && (
+          <nav className="pf-filmstrip" aria-label="Gallery thumbnails">
+            {images.map((src, i) => (
+              <button type="button" key={i} aria-label={`Show image ${i + 1}`} aria-pressed={i === current}
+                onClick={() => { setFailed(undefined); setIndex(i); }}>
+                <img src={src} alt="" />
+              </button>
+            ))}
+          </nav>
+        )}
         {count > 1 && (
           <div>
             <button type="button" onClick={() => step(-1)}>Previous</button>
