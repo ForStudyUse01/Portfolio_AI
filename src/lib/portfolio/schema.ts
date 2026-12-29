@@ -35,6 +35,15 @@ export const ImageUrl = z
   .max(600)
   .refine((v) => v === "" || /^https?:\/\/[^\s"'()\\]+$/.test(v), "Invalid image URL");
 
+export function isVideoUrl(value: string) {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch { return false; }
+}
+const VideoUrl = z.string().max(500).refine(isVideoUrl, "Use a direct HTTPS video link.");
+
 const short = z.string().max(200);
 const medium = z.string().max(600);
 const long = z.string().max(4000);
@@ -71,6 +80,9 @@ export const Theme = z
     motion: z.enum(["none", "subtle", "lively"]),
     lighting: z.enum(["off", "cinematic", "amber", "moonlight"]).optional(),
     horizontalProjects: z.boolean().optional(),
+    videoBackground: z.enum(["off", "aurora", "sunset", "custom"]).optional(),
+    videoUrl: VideoUrl.optional(),
+    videoPlayback: z.enum(["scroll", "loop"]).optional(),
     cinematicScroll: z.boolean().optional(),
     pointerEffects: z.boolean().optional(),
     pageTransitions: z.boolean().optional(),
@@ -115,6 +127,8 @@ export const Project = z.object({
   url: SafeUrl,
   repoUrl: SafeUrl,
   imageUrl: ImageUrl,
+  previewVideo: VideoUrl.optional(),
+  caseStudy: z.object({ challenge: long, approach: long, outcome: long }).optional(),
   gallery: z.array(ImageUrl.refine(Boolean)).max(5).optional(),
   source: z.enum(["manual", "resume", "github"]),
   githubRepoId: z.number().int().nullable(),

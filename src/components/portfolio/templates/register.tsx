@@ -20,7 +20,7 @@ function Row({ ctx, p }: { ctx: RenderContext; p: Project }) {
             <Tech items={p.tech} />
           </More>
         )}
-        <ProjectLinks project={p} />
+        <ProjectLinks caseBase={ctx.caseBase} project={p} />
       </div>
     </article>
   );

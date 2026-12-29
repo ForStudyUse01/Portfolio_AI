@@ -21,11 +21,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function PublicPortfolio({ params }: { params: Promise<{ slug: string }> }) {
-  const doc = await load((await params).slug);
+  const { slug } = await params;
+  const doc = await load(slug);
   if (!doc) notFound();
   return (
     <div className="min-h-screen">
-      <PortfolioView doc={doc} as="main" />
+      <PortfolioView caseBase={`/u/${slug}/work/`} doc={doc} as="main" />
     </div>
   );
 }

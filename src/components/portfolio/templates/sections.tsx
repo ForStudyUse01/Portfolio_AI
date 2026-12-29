@@ -20,7 +20,7 @@ export function ProjectCard({ ctx, p, className = "", media, id }: { ctx: Render
         <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
         <p {...el(ctx, `project.${p.id}.description`)}>{p.description}</p>
         <Tech items={p.tech} />
-        <ProjectLinks project={p} />
+        <ProjectLinks caseBase={ctx.caseBase} project={p} />
       </div>
     </article>
   );

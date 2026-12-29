@@ -8,7 +8,7 @@ import { message } from "@/lib/client";
 import { cn } from "@/lib/cn";
 import { MAX_IMAGE_BYTES } from "@/lib/files";
 import { newId } from "@/lib/portfolio/defaults";
-import { isSafeUrl, type PortfolioDoc } from "@/lib/portfolio/schema";
+import { isSafeUrl, isVideoUrl, type PortfolioDoc } from "@/lib/portfolio/schema";
 import type { EditorBackend } from "./backend";
 import type { Commit } from "./StylePanel";
 
@@ -94,12 +94,13 @@ export function SectionsPanel({
 }
 
 /** A URL field that only commits values the portfolio schema accepts. */
-function UrlInput({ value, onCommit, label }: { value: string; onCommit: (v: string) => void; label: string }) {
+function UrlInput({ value, onCommit, label, video = false }: { video?: boolean; value: string; onCommit: (v: string) => void; label: string }) {
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? value;
-  const bad = !isSafeUrl(shown);
+  const valid = video ? isVideoUrl : isSafeUrl;
+  const bad = !valid(shown);
   return (
-    <Field label={label} error={bad ? "Start with https:// or mailto:" : undefined}>
+    <Field label={label} error={bad ? (video ? "Use a direct HTTPS video link." : "Start with https:// or mailto:") : undefined}>
       <Input
         type="url"
         value={shown}
@@ -108,7 +109,7 @@ function UrlInput({ value, onCommit, label }: { value: string; onCommit: (v: str
         aria-invalid={bad}
         onChange={(e) => {
           setDraft(e.target.value);
-          if (isSafeUrl(e.target.value)) onCommit(e.target.value);
+          if (valid(e.target.value)) onCommit(e.target.value);
         }}
         onBlur={() => setDraft(null)}
       />
@@ -267,6 +268,30 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
         {area("About me", p.about, (about) => setProfile({ about }, "about"))}
         {text("Location", p.location, (location) => setProfile({ location }, "location"))}
         {text("Hero button label", p.ctaLabel, (ctaLabel) => setProfile({ ctaLabel }, "button"), 60)}
+        <Field label="Video background">
+          <Select value={doc.theme.videoBackground ?? "off"} onChange={(e) =>
+            commit({ ...doc, theme: { ...doc.theme, videoBackground: e.target.value as PortfolioDoc["theme"]["videoBackground"] } }, "Changed video background")
+          }>
+            <option value="off">Off</option>
+            <option value="aurora">Aurora</option>
+            <option value="sunset">Amber silk</option>
+            <option value="custom">Your video URL</option>
+          </Select>
+        </Field>
+        {doc.theme.videoBackground === "custom" && (
+          <UrlInput video label="Background video URL" value={doc.theme.videoUrl ?? ""} onCommit={(videoUrl) =>
+            commit({ ...doc, theme: { ...doc.theme, videoUrl } }, "Changed video link", "theme:videoUrl")} />
+        )}
+        {doc.theme.videoBackground && doc.theme.videoBackground !== "off" && (
+          <Field label="Background playback" hint="Use a short, public HTTPS MP4 or WebM. Scroll playback works best with frequent keyframes.">
+            <Select value={doc.theme.videoPlayback ?? "scroll"} onChange={(e) =>
+              commit({ ...doc, theme: { ...doc.theme, videoPlayback: e.target.value as "scroll" | "loop" } }, "Changed video playback")
+            }>
+              <option value="scroll">Follow scrolling</option>
+              <option value="loop">Muted loop</option>
+            </Select>
+          </Field>
+        )}
         <ImageField label="Profile image" value={p.avatarUrl} backend={backend} onChange={([avatarUrl = ""]) => setProfile({ avatarUrl }, "profile image")} />
       </Group>
       <Group title="Contact and social links" count={p.links.length}>
@@ -307,6 +332,18 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
           {joined("Technologies", item.tech, ",", (tech) => set({ tech: tech.slice(0, 20).map((t) => t.slice(0, 60)) }, "tech"))}
           <UrlInput label="Live link" value={item.url} onCommit={(url) => set({ url }, "url")} />
           {!item.isPrivate && <UrlInput label="Code link" value={item.repoUrl} onCommit={(repoUrl) => set({ repoUrl }, "repo")} />}
+          <UrlInput video label="Project preview video URL" value={item.previewVideo ?? ""} onCommit={(previewVideo) => set({ previewVideo }, "previewVideo")} />
+          <p className="text-xs text-muted">Use a public, direct HTTPS MP4 or WebM link. Video links are visible to visitors.</p>
+          <details className="border-y border-line py-2">
+            <summary className="cursor-pointer font-semibold">Case study</summary>
+            <p className="my-2 text-xs text-muted">Fill in any section to create a case study page. Save and open the full preview to read it.</p>
+            {(["challenge", "approach", "outcome"] as const).map((key) => (
+              <div key={key} className="mb-3">
+                {area(key[0]!.toUpperCase() + key.slice(1), item.caseStudy?.[key] ?? "", (text) =>
+                  set({ caseStudy: { challenge: "", approach: "", outcome: "", ...item.caseStudy, [key]: text } }, key))}
+              </div>
+            ))}
+          </details>
           <ImageField label="Project thumbnail" value={item.imageUrl} backend={backend} onChange={([url]) => {
             const gallery = [...(item.gallery ?? [])];
             set({ imageUrl: url || gallery.shift() || "", gallery }, "image");

@@ -1,0 +1,23 @@
+import { asset } from "@/lib/preview";
+import { sampleShowcase } from "./sample";
+import type { TemplateId } from "./schema";
+
+/** Full-page fictional demos only. Keep the editor and saved drafts free of sample media. */
+export function demoPortfolio(id: TemplateId) {
+  const doc = sampleShowcase(id);
+  if (id !== "signal" && id !== "pressbook") return doc;
+  doc.theme.videoBackground = id === "signal" ? "aurora" : "sunset";
+  doc.theme.videoPlayback = id === "signal" ? "scroll" : "loop";
+  const ledger = doc.projects.find(p => p.id === "ledger");
+  if (ledger) {
+    ledger.imageUrl = asset("/ledger-volume.svg");
+    ledger.gallery = [asset("/ledger-audit.svg")];
+    ledger.previewVideo = asset("/ledger-demo.mp4");
+    ledger.caseStudy = {
+      challenge: "A payment timed out. The client retried it, and the ledger recorded two credits. The support team could see the balance, but they couldn’t explain which request had changed it.",
+      approach: "I gave each payment a stable reference and recorded its debit and credit together in a single database transaction. A retry with the same reference returns the original receipt.\n\nFor support, I built a chronological view that shows the balance after each entry. The chart above shows activity by day. The audit log below follows one account.",
+      outcome: "In a replay of the timeout scenario, both requests returned the same receipt and the account showed one credit. Support could trace the change without asking an engineer to query the database.",
+    };
+  }
+  return doc;
+}

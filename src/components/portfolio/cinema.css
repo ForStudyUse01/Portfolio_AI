@@ -1,0 +1,48 @@
+.pf .fx-film { opacity: 0; transition: opacity .6s; mask-image: linear-gradient(black 70%, transparent); }
+.pf .fx-film[data-ready] { opacity: .33; }
+.fx-film video { width: 100%; height: 100%; object-fit: cover; }
+.fx-film[data-tone="sunset"] video { filter: grayscale(1) sepia(1) brightness(1.7); mix-blend-mode: screen; }
+.pf .fx-film[data-tone="sunset"] { mix-blend-mode: multiply; opacity: .17; }
+.pf .pf-film-toggle { position: absolute; right: 1rem; bottom: .1rem; z-index: 4; font-size: .75rem; text-decoration: underline; text-underline-offset: .25em; padding: .25rem; cursor: pointer; }
+.pf .pf-study-link, .pf-preview button { font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: .25em; }
+.pf .pf-study-link { display: inline-block; width: fit-content; padding-block: .35rem; }
+.pf-preview { position: relative; width: fit-content; }
+.pf-slide-visual { position: relative; }
+.pf-slide-visual .pf-teaser { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; background: #101116; }
+.pf-preview .pf-teaser { position: absolute; bottom: calc(100% + .6rem); left: 0; width: min(280px, 58vw); max-width: none; aspect-ratio: 16/10; object-fit: contain; z-index: 8; pointer-events: none; background: #121318; box-shadow: 0 12px 42px #0004; }
+.pf-preview dialog { margin: auto; padding: 1.25rem; background: #101116; color: white; width: min(95vw, 72rem); }
+.pf-preview dialog::backdrop { background: #050609ed; }
+.pf-preview dialog > div { display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+.pf-preview dialog video { width: 100%; max-height: 76dvh; }
+html:has(.pf-preview dialog[open]) { overflow: hidden; }
+.pf-study { min-height: 100dvh; }
+.pf-study .pf-wrap > nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border-block: 1px solid var(--pf-line); padding-block: 1.6rem; }
+.pf-study a { text-decoration: underline; }
+.pf-study header { display: grid; gap: 1.4rem; padding-block: clamp(3rem, 8vw, 7rem); }
+.pf.pf-study h1 { font-size: clamp(3rem, 11vw, 9rem); line-height: 1; letter-spacing: -.045em; }
+.pf-study header > p:first-of-type { max-width: 46ch; font-size: clamp(1.2rem, 2.5vw, 2rem); }
+.pf-study .pf-study-image, .pf-study video { display: block; width: 100%; max-height: 82svh; object-fit: contain; background: var(--pf-surface); }
+.pf-study-chapter { display: grid; gap: 2rem; padding-block: clamp(3rem, 8vw, 7rem); border-top: 1px solid var(--pf-line); }
+.pf-study-chapter h2 { text-transform: capitalize; letter-spacing: -.035em; font-size: clamp(2rem, 4.3vw, 3.7rem); }
+.pf-study-chapter small { display: block; margin-bottom: .65rem; font: 1rem monospace; color: var(--pf-muted); }
+.pf .pf-study-chapter p { white-space: pre-wrap; font-size: clamp(1.1rem, 1.9vw, 1.5rem); max-width: 52ch; }
+@media (min-width: 840px) { .pf-study-chapter { grid-template-columns: 2fr 3fr; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pf-study:not([data-motion="none"]) header { animation: pf-study-open .7s cubic-bezier(.16,.84,.2,1); }
+  .pf-teaser { animation: pf-study-open .25s ease-out; }
+  @keyframes pf-study-open { from { opacity: 0; transform: translateY(12px); } }
+}
+@media print, (prefers-reduced-motion: reduce) { .pf .fx-film, .pf .pf-film-toggle, .pf-teaser { display: none; } }
+.pf-study-index { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-top: 1rem; font: .84rem monospace; text-transform: uppercase; }
+.pf-study-chapter h2 { position: sticky; top: 3rem; align-self: start; }
+@media (max-width: 839px) { .pf-study-chapter h2 { position: static; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pf-study:not([data-motion="none"]) .pf-study-image {
+      animation: pf-study-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 72%;
+    }
+    @keyframes pf-study-reveal { from { clip-path: inset(4% 8% 0); } to { clip-path: inset(0); } }
+  }
+}

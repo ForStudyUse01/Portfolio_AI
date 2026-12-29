@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { VideoPreview } from "./VideoPreview";
+import { hasStudy } from "@/lib/portfolio/studies";
 import { ProjectGallery } from "./ProjectGallery";
 import type { ReactNode } from "react";
 import { describeElement } from "@/lib/portfolio/elements";
@@ -8,6 +11,7 @@ export interface RenderContext {
   doc: PortfolioDoc;
   splitText?: boolean;
   fullPage?: boolean;
+  caseBase?: string;
   showcase?: boolean;
   /** Adds selection metadata. Always false on public pages. */
   editable: boolean;
@@ -133,17 +137,19 @@ export function ContactLinks({ ctx, className }: { ctx: RenderContext; className
   );
 }
 
-export function ProjectLinks({ project }: { project: PortfolioDoc["projects"][number] }) {
+export function ProjectLinks({ project, caseBase }: { caseBase?: string; project: PortfolioDoc["projects"][number] }) {
   const { url, repoUrl, imageUrl, gallery, title } = project;
   return (
     <>
       {imageUrl && <ProjectGallery title={title} images={[imageUrl, ...(gallery ?? [])]} />}
+      {project.previewVideo && caseBase && <VideoPreview title={title} src={project.previewVideo} />}
+      {caseBase && hasStudy(project) && <Link className="pf-study-link" href={caseBase + project.id}>Read case study ↗</Link>}
       <ProjectUrls url={url} repoUrl={repoUrl} />
     </>
   );
 }
 
-function ProjectUrls({ url, repoUrl }: { url: string; repoUrl: string }) {
+export function ProjectUrls({ url, repoUrl }: { url: string; repoUrl: string }) {
   if (!url && !repoUrl) return null;
   return (
     <p className="pf-project-links">

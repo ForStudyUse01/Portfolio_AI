@@ -12,6 +12,7 @@ function contentSecurityPolicy(nonce: string) {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https:`,
+    "media-src 'self' https:",
     "font-src 'self'",
     `connect-src 'self' ${supabase}${dev ? " ws:" : ""}`,
     "frame-ancestors 'none'",

@@ -20,6 +20,7 @@ import { Journal } from "./templates/journal";
 import { Blueprint } from "./templates/blueprint";
 import { Studio } from "./templates/studio";
 import "./base.css";
+import "./cinema.css";
 import "./showcase.css";
 import "./lighting.css";
 import "./templates/studio.css";
@@ -60,6 +61,7 @@ export function PortfolioView({
   changed = NONE,
   still = false,
   as: Root = "div",
+  caseBase,
 }: {
   doc: PortfolioDoc;
   editable?: boolean;
@@ -67,10 +69,11 @@ export function PortfolioView({
   /** A picture of the page, such as a thumbnail: no scroll motion or chrome. */
   still?: boolean;
   as?: "div" | "main";
+  caseBase?: string;
 }) {
   const animate = !still && !editable && doc.theme.motion !== "none";
   const ctx: RenderContext = {
-    doc, editable, changed,
+    doc, editable, changed, caseBase,
     fullPage: animate && Root === "main",
     splitText: animate && doc.theme.splitText,
     showcase: doc.theme.horizontalProjects && doc.projects.filter((p) => p.visible).length > 1,
