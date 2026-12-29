@@ -13,7 +13,7 @@
     .pf[data-cinematic] header.pf-section {
       view-timeline-name: --cin-hero;
     }
-    .pf[data-cinematic] header.pf-section :is(.pf-avatar, .st-wave, h1),
+    .pf[data-cinematic] header.pf-section :where(.pf-avatar, .st-wave, h1),
     .pf[data-cinematic][data-lighting] header.pf-section::after {
       animation: cin-far linear both;
       animation-timeline: --cin-hero;
