@@ -105,6 +105,22 @@ export function ThemeControls({ doc, commit }: { doc: PortfolioDoc; commit: Comm
         onChange={(interactiveBackground) => set({ interactiveBackground }, "Toggled interactive background")}
       />
       <p className="text-xs text-muted">Open the full preview to see your initials, animated name and headline, and lines that follow your pointer or scroll.</p>
+      <Switch
+        label="WebGL particles"
+        checked={theme.particles ?? false}
+        onChange={(particles) => set({ particles }, "Toggled particle background")}
+      />
+      <Switch
+        label="Liquid project images"
+        checked={theme.liquidImages ?? false}
+        onChange={(liquidImages) => set({ liquidImages }, "Toggled liquid images")}
+      />
+      <Switch
+        label="Cursor trail"
+        checked={theme.cursorTrail ?? false}
+        onChange={(cursorTrail) => set({ cursorTrail }, "Toggled cursor trail")}
+      />
+      <p className="text-xs text-muted">Move over a project cover to ripple it. Gallery images stay still. Cursor trails appear only with a mouse or trackpad.</p>
       <Field label="Cinematic lighting" hint="Lights the opening section. Choose Lively motion for a slow shift in brightness.">
         <Select value={theme.lighting ?? "off"} onChange={(e) => set({ lighting: e.target.value as Theme["lighting"] }, "Changed cinematic lighting")}>
           <option value="off">Off</option>
