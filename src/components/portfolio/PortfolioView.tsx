@@ -27,6 +27,8 @@ import "./templates/more.css";
 import "./motion/motion.css";
 import "./motion/cinematic.css";
 import "./motion/interactions.css";
+import "./motion/intro.css";
+import { Intro } from "./motion/Intro";
 import "./effects/effects.css";
 
 export const TEMPLATES: Record<TemplateId, { name: string; description: string; render: (p: TemplateProps) => React.ReactNode }> = {
@@ -65,10 +67,12 @@ export function PortfolioView({
   still?: boolean;
   as?: "div" | "main";
 }) {
-  const ctx: RenderContext = { doc, editable, changed };
+  const animate = !still && !editable && doc.theme.motion !== "none";
+  const ctx: RenderContext = { doc, editable, changed, splitText: animate && doc.theme.splitText };
   const Template = TEMPLATES[doc.templateId].render;
-  const transitions = doc.theme.pageTransitions && !still && !editable && doc.theme.motion !== "none";
-  const cinematic = Boolean(doc.theme.cinematicScroll && !still && !editable && doc.theme.motion !== "none");
+  const transitions = animate && doc.theme.pageTransitions;
+  const preloader = animate && Root === "main" && doc.theme.preloader;
+  const cinematic = Boolean(animate && doc.theme.cinematicScroll);
   const page = el(ctx, "page", `pf t-${doc.templateId}`);
   // Large name styles shrink for long words instead of breaking them.
   const longestWord = Math.max(1, ...doc.profile.name.split(/[\s-]+/).map((word) => word.length));
@@ -78,7 +82,7 @@ export function PortfolioView({
       data-transitions={transitions || undefined}
       data-lighting={doc.theme.lighting === "off" ? undefined : doc.theme.lighting}
       data-light-drift={!still && !editable && doc.theme.motion === "lively" ? "true" : undefined}>
-      {transitions && Root === "main" && <div className="pf-curtain" aria-hidden="true" />}
+      {preloader ? <Intro name={doc.profile.name} /> : transitions && Root === "main" && <div className="pf-curtain" aria-hidden="true" />}
       {!still && <Motion smooth={cinematic && Root === "main"} template={doc.templateId} level={doc.theme.motion} chrome={!editable} />}
       <Template ctx={ctx} />
       <footer className="pf-footer">

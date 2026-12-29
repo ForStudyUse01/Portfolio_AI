@@ -89,6 +89,22 @@ export function ThemeControls({ doc, commit }: { doc: PortfolioDoc; commit: Comm
         onChange={(pageTransitions) => set({ pageTransitions }, "Toggled page transitions")}
       />
       <p className="text-xs text-muted">Try these in the full preview with motion enabled. Pointer effects require a mouse or trackpad.</p>
+      <Switch
+        label="Cinematic preloader"
+        checked={theme.preloader ?? false}
+        onChange={(preloader) => set({ preloader }, "Toggled cinematic preloader")}
+      />
+      <Switch
+        label="Split text reveals"
+        checked={theme.splitText ?? false}
+        onChange={(splitText) => set({ splitText }, "Toggled split text reveals")}
+      />
+      <Switch
+        label="Interactive background"
+        checked={theme.interactiveBackground ?? false}
+        onChange={(interactiveBackground) => set({ interactiveBackground }, "Toggled interactive background")}
+      />
+      <p className="text-xs text-muted">Open the full preview to see your initials, animated name and headline, and lines that follow your pointer or scroll.</p>
       <Field label="Cinematic lighting" hint="Lights the opening section. Choose Lively motion for a slow shift in brightness.">
         <Select value={theme.lighting ?? "off"} onChange={(e) => set({ lighting: e.target.value as Theme["lighting"] }, "Changed cinematic lighting")}>
           <option value="off">Off</option>

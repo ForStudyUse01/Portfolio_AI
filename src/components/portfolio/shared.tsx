@@ -6,6 +6,7 @@ import { resolveStyle } from "./style";
 
 export interface RenderContext {
   doc: PortfolioDoc;
+  splitText?: boolean;
   /** Adds selection metadata. Always false on public pages. */
   editable: boolean;
   /** Element ids touched by a pending AI proposal. */
@@ -185,13 +186,19 @@ export function Avatar({ ctx, className }: { ctx: RenderContext; className?: str
   );
 }
 
+function revealWords(text: string) {
+  return text.split(/(\s+)/).map((word, index) => !word.trim() ? word : (
+    <span key={index} className="pf-word" style={{ "--word-i": Math.min(index / 2, 10) } as React.CSSProperties}>{word}</span>
+  ));
+}
+
 export function HeroText({ ctx, nameClass, subClass }: { ctx: RenderContext; nameClass: string; subClass: string }) {
   const p = ctx.doc.profile;
   return (
     <>
-      <h1 {...el(ctx, "hero.heading", nameClass)}>{p.name || (ctx.editable ? "Your name" : "")}</h1>
+        <h1 {...el(ctx, "hero.heading", nameClass)}>{ctx.splitText ? revealWords(p.name) : p.name || (ctx.editable ? "Your name" : "")}</h1>
       <p {...el(ctx, "hero.description", subClass)}>
-        {p.headline || (ctx.editable ? "Your headline, for example: Backend developer who likes reliable systems" : "")}
+          {ctx.splitText ? revealWords(p.headline) : p.headline || (ctx.editable ? "Your headline, for example: Backend developer who likes reliable systems" : "")}
       </p>
     </>
   );

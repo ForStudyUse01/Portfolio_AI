@@ -12,6 +12,9 @@ export function samplePortfolio(templateId: TemplateId = "minimal"): PortfolioDo
     doc.theme.cinematicScroll = true;
     doc.theme.pointerEffects = true;
     doc.theme.pageTransitions = true;
+    doc.theme.preloader = true;
+    doc.theme.splitText = true;
+    doc.theme.interactiveBackground = true;
   }
   if (templateId === "signal") doc.theme.lighting = "moonlight";
   if (templateId === "pressbook") doc.theme.lighting = "amber";

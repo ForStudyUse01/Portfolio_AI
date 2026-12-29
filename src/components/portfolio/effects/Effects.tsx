@@ -80,12 +80,19 @@ export function Effects({
     };
     let live = true;
     const cleanups: Cleanup[] = [];
+    if (theme.interactiveBackground && level !== "none" && !env.still) {
+      import("./contours").then(({ mountContours }) => {
+        if (live) cleanups.push(mountContours(root, media.finePointer, env.strength));
+      }).catch(() => {});
+    }
     if (theme.depth3d && level !== "none" && !env.still) {
       import("./depth").then(({ mountDepth }) => {
         if (live) cleanups.push(mountDepth(root, media.finePointer, env.strength));
       }).catch(() => {});
     }
     for (const use of effectsFor(template, { motion: level, editable, ...media })) {
+      // The letter overlay measures static glyphs and would duplicate moving words.
+      if (theme.splitText && use.effect === "followText") continue;
       LOADERS[use.effect]()
         .then(({ mount }) => {
           if (live) cleanups.push(mount(root, use.target, env, use.options ?? {}));
@@ -97,7 +104,7 @@ export function Effects({
       live = false;
       cleanups.forEach((cleanup) => cleanup());
     };
-  }, [template, level, editable, media, works, colours, theme.depth3d]);
+  }, [template, level, editable, media, works, colours, theme.depth3d, theme.interactiveBackground, theme.splitText]);
 
   return <span ref={anchor} hidden data-pf-effects />;
 }
