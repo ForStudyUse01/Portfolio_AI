@@ -1,15 +1,24 @@
 import { Avatar, ContactLinks, el, HeroButton, HeroText, visibleSections, type TemplateProps } from "../shared";
+import { TemplateScene } from "./TemplateScene";
 import { ProjectCard, SectionBlock } from "./sections";
 
 export function Collection({ ctx }: TemplateProps) {
   const { doc } = ctx;
   const sections = visibleSections(ctx);
   const video = doc.templateId === "title-sequence";
+  const depth = doc.theme.depth3d;
   const daylight = doc.templateId === "daylight";
   const heroSections = sections.filter(section => section.type === "projects" || section.type === "contact");
   const cover = sections.some(section => section.type === "projects")
     ? doc.projects.find(project => project.visible && project.imageUrl)
     : undefined;
+
+  const print = cover && (
+    <figure className="co-cover">
+      <img src={cover.imageUrl} alt="" />
+      <figcaption>{cover.title}</figcaption>
+    </figure>
+  );
 
   return sections.map(section => section.type === "hero" ? (
     <header key={section.id} {...el(ctx, section.id, "pf-section co-hero")}>
@@ -29,15 +38,16 @@ export function Collection({ ctx }: TemplateProps) {
             <HeroButton ctx={ctx} />
           </div>
           {daylight ? (
-            <div className="co-window" aria-hidden="true"><i /><i /><i /></div>
+            depth ? <TemplateScene kind="relief" /> :
+              <div className="co-window" aria-hidden="true"><i /><i /><i /></div>
           ) : video ? (
-            <div className="co-aperture" aria-hidden="true"><i /><i /><i /></div>
-          ) : cover ? (
-            <figure className="co-cover">
-              <img src={cover.imageUrl} alt="" />
-              <figcaption>{cover.title}</figcaption>
-            </figure>
-          ) : null}
+            depth ? (
+              <TemplateScene kind="film">{cover && <img src={cover.imageUrl} alt="" />}</TemplateScene>
+            ) :
+              <div className="co-aperture" aria-hidden="true"><i /><i /><i /></div>
+          ) : print && depth ? (
+            <TemplateScene kind="prints">{print}</TemplateScene>
+          ) : print}
         </div>
         <ContactLinks ctx={ctx} className="pf-links co-links" />
       </div>

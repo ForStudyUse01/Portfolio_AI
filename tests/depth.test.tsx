@@ -25,3 +25,14 @@ it("saves the depth switch separately from the interactive laptop", () => {
   delete saved.theme.depth3d;
   expect(renderToStaticMarkup(<PortfolioView doc={saved} still />)).not.toContain("data-sculpture");
 });
+
+it("keeps hidden project images out of the 3D hero", () => {
+  for (const id of ["field-journal", "title-sequence"] as const) {
+    const doc = samplePortfolio(id);
+    doc.theme.depth3d = true;
+    doc.projects[0]!.imageUrl = "https://example.com/private-cover.jpg";
+    doc.sections.find(section => section.type === "projects")!.visible = false;
+    const html = renderToStaticMarkup(<PortfolioView doc={doc} />);
+    expect(html).not.toContain("private-cover.jpg");
+  }
+});

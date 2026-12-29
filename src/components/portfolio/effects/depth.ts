@@ -1,4 +1,4 @@
-import { loop, onVisible, watch } from "./runtime";
+import { clamp, loop, onScroll, onVisible, viewport, watch } from "./runtime";
 import { ringPose } from "./sculpture";
 
 function spin(svg: Element, strength: number) {
@@ -62,12 +62,80 @@ function tilt(el: HTMLElement, strength: number) {
   };
 }
 
+function animateScene(scene: HTMLElement, pointer: boolean, strength: number) {
+  let visible = false;
+  let yaw = 0;
+  let pitch = 0;
+  let targetYaw = 0;
+  let targetPitch = 0;
+  let scrollTurn = 0;
+  let targetScroll = 0;
+
+  const animation = loop(() => {
+    yaw += (targetYaw - yaw) * .15;
+    pitch += (targetPitch - pitch) * .15;
+    scrollTurn += (targetScroll - scrollTurn) * .18;
+    scene.style.setProperty("--scene-yaw", (yaw + scrollTurn).toFixed(2) + "deg");
+    scene.style.setProperty("--scene-pitch", (pitch - scrollTurn / 3).toFixed(2) + "deg");
+    scene.style.setProperty("--scene-lift", (Math.abs(scrollTurn) * .55).toFixed(2) + "px");
+    return Math.abs(targetYaw - yaw) + Math.abs(targetPitch - pitch) + Math.abs(targetScroll - scrollTurn) > .08;
+  });
+
+  function scroll() {
+    if (!visible) return;
+    const bounds = scene.getBoundingClientRect();
+    const view = viewport(scene);
+    const progress = clamp((view.top + view.height * .52 - bounds.top) / Math.max(1, bounds.height));
+    targetScroll = (progress - .35) * 30 * strength;
+    animation.start();
+  }
+
+  function move(event: PointerEvent) {
+    if (!visible || event.pointerType === "touch") return;
+    const bounds = scene.getBoundingClientRect();
+    const x = clamp((event.clientX - bounds.left) / Math.max(1, bounds.width)) - .5;
+    const y = clamp((event.clientY - bounds.top) / Math.max(1, bounds.height)) - .5;
+    targetYaw = x * 32 * strength;
+    targetPitch = -y * 24 * strength;
+    animation.start();
+  }
+
+  function reset() {
+    targetYaw = 0;
+    targetPitch = 0;
+    if (visible) animation.start();
+  }
+
+  const stopScroll = onScroll(scroll);
+  const stopVisible = onVisible(scene, next => {
+    visible = next;
+    if (next) scroll();
+    else animation.stop();
+  });
+  if (pointer) {
+    scene.addEventListener("pointermove", move, { passive: true });
+    scene.addEventListener("pointerleave", reset);
+    scene.addEventListener("pointercancel", reset);
+  }
+  return () => {
+    stopScroll();
+    stopVisible();
+    animation.stop();
+    scene.removeEventListener("pointermove", move);
+    scene.removeEventListener("pointerleave", reset);
+    scene.removeEventListener("pointercancel", reset);
+    for (const property of ["--scene-yaw", "--scene-pitch", "--scene-lift"]) scene.style.removeProperty(property);
+  };
+}
+
 export function mountDepth(root: HTMLElement, pointer: boolean, strength: number) {
+  const stopScenes = watch(root, "[data-depth-scene]", scene => animateScene(scene, pointer, strength));
   const stopSpin = watch(root, "[data-sculpture]", (el) => spin(el, strength));
   const stopTilt = pointer
     ? watch(root, ".pf-shot, .pf-cover, .pf-avatar, .mn-frame, .cr-shot", (el) => tilt(el, strength))
     : undefined;
   return () => {
+    stopScenes();
     stopSpin();
     stopTilt?.();
   };

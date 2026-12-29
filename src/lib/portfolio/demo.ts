@@ -32,6 +32,7 @@ export function demoPortfolio(id: TemplateId) {
     };
   }
   if (id === "field-journal" || id === "title-sequence" || id === "daylight") {
+    doc.theme.depth3d = true;
     const trace = doc.projects.find(project => project.id === "trace");
     if (trace) {
       trace.imageUrl = asset("/tracepaper-sample.webp");
