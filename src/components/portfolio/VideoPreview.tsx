@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import type { Clip } from "@/lib/portfolio/clips";
+import { playbackRange, type Clip } from "@/lib/portfolio/clips";
 import { VideoGallery } from "./VideoGallery";
 
 export function VideoPreview({ title, clips }: { title: string; clips: Clip[] }) {
-  const { url: src, poster } = clips[0]!;
+  const { url: src, poster, trim } = clips[0]!;
   const ref = useRef<HTMLDialogElement>(null);
   const visual = useRef<HTMLElement | null>(null);
   const [hover, setHover] = useState(false);
@@ -37,7 +37,13 @@ export function VideoPreview({ title, clips }: { title: string; clips: Clip[] })
       window.removeEventListener("scroll", leave, true);
     };
   }, []);
-  const teaser = hover && !open && !error && <video className="pf-teaser" poster={poster || undefined} src={src} muted autoPlay playsInline aria-hidden="true" onError={() => setError(true)} />;
+  const teaser = hover && !open && !error && <video className="pf-teaser" poster={poster || undefined} src={src} muted autoPlay playsInline aria-hidden="true"
+    onLoadedMetadata={event => { event.currentTarget.currentTime = playbackRange(event.currentTarget.duration, trim).start; }}
+    onTimeUpdate={event => {
+      const video = event.currentTarget;
+      if (trim && video.currentTime >= playbackRange(video.duration, trim).end) video.pause();
+    }}
+    onError={() => setError(true)} />;
   return (
     <div className="pf-preview">
       <button className="pf-preview-trigger" type="button" aria-haspopup="dialog" onClick={() => {

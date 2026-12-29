@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { CinematicPlayer } from "./CinematicPlayer";
 import type { Clip } from "@/lib/portfolio/clips";
 
 export function VideoGallery({ clips, title, startPlaying = false }: { clips: Clip[]; title: string; startPlaying?: boolean }) {
@@ -19,7 +20,7 @@ export function VideoGallery({ clips, title, startPlaying = false }: { clips: Cl
   return (
     <div className="pf-videos" role="region" aria-label={title + " video gallery"}
       onKeyDown={e => {
-        if (e.target instanceof HTMLVideoElement || clips.length < 2) return;
+        if (e.target instanceof Element && e.target.closest(".pf-player") || clips.length < 2) return;
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault();
           select(current + (e.key === "ArrowRight" ? 1 : -1));
@@ -37,9 +38,8 @@ export function VideoGallery({ clips, title, startPlaying = false }: { clips: Cl
         if (Math.abs(dx) > Math.max(55, Math.abs(to.clientY - from.y) * 1.5)) select(current + (dx > 0 ? -1 : 1));
       }}>
         {failed ? <p role="status">This video could not load. <button type="button" onClick={() => select(current)}>Retry</button></p> :
-          <video key={clip.url} src={clip.url} poster={clip.poster || undefined} controls playsInline muted
-            aria-label={clip.title || title + " video " + (current + 1)} autoPlay={play} preload="metadata"
-            onError={() => setFailed(true)} />}
+          <CinematicPlayer key={current + ":" + clip.url} clip={clip} label={clip.title || title + " video " + (current + 1)}
+            autoPlay={play} onError={() => setFailed(true)} />}
       </div>
       {clips.length > 1 && <>
         <div className="pf-video-controls">

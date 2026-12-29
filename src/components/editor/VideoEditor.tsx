@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { VideoTrimEditor } from "./VideoTrimEditor";
 import type { Clip } from "@/lib/portfolio/clips";
 import { message } from "@/lib/client";
 import { MAX_IMAGE_BYTES } from "@/lib/files";
@@ -24,6 +25,7 @@ export function VideoEditor({ backend, clips, onChange, background = false }: {
   backend: EditorBackend; clips: Clip[]; onChange: (clips: Clip[]) => void; background?: boolean;
 }) {
   const [progress, setProgress] = useState<number | null>(null);
+  const [phase, setPhase] = useState<"upload" | "compress">("upload");
   const [posterBusy, setPosterBusy] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const latest = useRef({ clips, onChange });
@@ -40,7 +42,10 @@ export function VideoEditor({ backend, clips, onChange, background = false }: {
     setProgress(0);
     try {
       for (const file of files) {
-        const url = await backend.uploadVideo(file, n => setProgress(Math.round((added.length * 100 + n) / files.length)), task.signal);
+        const url = await backend.uploadVideo(file, (percent, stage) => {
+          setPhase(stage);
+          setProgress(percent);
+        }, task.signal);
         added.push({ url, title: "", poster: "" });
       }
     } catch (error) {
@@ -74,7 +79,7 @@ export function VideoEditor({ backend, clips, onChange, background = false }: {
   }
   return (
     <div className="space-y-3 text-sm">
-      <p className="text-xs text-muted">MP4 or WebM, up to 25 MB each. Anyone with a file link can view it. Removing a clip from the page does not delete the file.</p>
+      <p className="text-xs text-muted">MP4 or WebM. Files above 8 MB are compressed when supported, with a 100 MB source limit and a 25 MB upload limit. Anyone with a file link can view it. Removing a clip from the page does not delete the file.</p>
       {(background || clips.length < limit) && (
         <label className="block font-medium">
           {background ? "Upload background video" : `Upload project videos (${clips.length}/6)`}
@@ -84,7 +89,7 @@ export function VideoEditor({ backend, clips, onChange, background = false }: {
       )}
       {progress !== null && <div role="status">
         <progress max="100" value={progress} className="w-full" />
-        Uploading {progress}% <button type="button" className="underline" onClick={() => controller.current?.abort()}>Cancel</button>
+        {phase === "compress" ? "Compressing" : "Uploading"} {progress}% <button type="button" className="underline" onClick={() => controller.current?.abort()}>Cancel</button>
       </div>}
       {posterBusy && <p role="status">Saving thumbnail…</p>}
       {clips.map((clip, i) => (
@@ -93,6 +98,8 @@ export function VideoEditor({ backend, clips, onChange, background = false }: {
           <video className="aspect-video w-full bg-black" src={clip.url} poster={clip.poster || undefined}
             crossOrigin={clip.url.includes("/storage/v1/object/public/portfolio-videos/") ? "anonymous" : undefined}
             preload="metadata" playsInline muted controls />
+          <VideoTrimEditor key={clip.trim?.start + ":" + clip.trim?.end} clip={clip}
+            onChange={trim => onChange(clips.map((entry, index) => index === i ? { ...entry, trim } : entry))} />
           {!background && <input className="w-full border-b border-line py-1" aria-label={`Clip ${i + 1} title`} placeholder="Clip title" value={clip.title} maxLength={200}
             onChange={e => onChange(clips.map((c, n) => n === i ? { ...c, title: e.target.value } : c))} />}
           <label className="block">Video thumbnail

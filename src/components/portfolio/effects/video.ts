@@ -1,7 +1,8 @@
+import { playbackRange, type Trim } from "@/lib/portfolio/clips";
 import { asset } from "@/lib/preview";
 import { clamp, layer, onScroll, onVisible, viewport, watch } from "./runtime";
 
-export function mountVideo(root: HTMLElement, kind: string, mode: "scroll" | "loop", url?: string, poster?: string) {
+export function mountVideo(root: HTMLElement, kind: string, mode: "scroll" | "loop", url?: string, poster?: string, trim?: Trim) {
   const src = kind === "custom" ? url : asset("/aurora-flow.mp4");
   if (!src) return;
   return watch(root, "header.pf-section, header.ds-id", (hero) => {
@@ -24,7 +25,8 @@ export function mountVideo(root: HTMLElement, kind: string, mode: "scroll" | "lo
     let visible = false, paused = false, loaded = false, target = 0;
     function seek() {
       if (!visible || paused || video.seeking || !Number.isFinite(video.duration) || mode !== "scroll") return;
-      const seconds = target * Math.max(0, video.duration - .04);
+      const range = playbackRange(video.duration, trim);
+      const seconds = range.start + target * Math.max(0, range.end - range.start - .04);
       if (Math.abs(video.currentTime - seconds) > .025) video.currentTime = seconds;
     }
     function update() {
@@ -46,7 +48,15 @@ export function mountVideo(root: HTMLElement, kind: string, mode: "scroll" | "lo
         });
       } else update();
     }
-    video.onloadedmetadata = update;
+    video.onloadedmetadata = () => {
+      if (mode === "scroll") update();
+      else if (trim) video.currentTime = playbackRange(video.duration, trim).start;
+    };
+    video.ontimeupdate = () => {
+      if (mode !== "loop" || !trim) return;
+      const range = playbackRange(video.duration, trim);
+      if (video.currentTime >= range.end || video.currentTime < range.start) video.currentTime = range.start;
+    };
     video.onseeked = seek;
     video.onloadeddata = () => { host.dataset.ready = ""; };
     video.onerror = () => { host.hidden = true; toggle.remove(); };

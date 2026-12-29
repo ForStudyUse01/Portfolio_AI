@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { videoType } from "@/lib/video";
-import { clipFields, projectClips } from "@/lib/portfolio/clips";
+import { clipFields, playbackRange, projectClips } from "@/lib/portfolio/clips";
 import { samplePortfolio } from "@/lib/portfolio/sample";
 import { Project } from "@/lib/portfolio/schema";
 import { buildPublicSnapshot } from "@/lib/portfolio/publish";
@@ -32,4 +32,16 @@ it("keeps older preview links playable and excludes hidden videos and posters", 
   doc.theme.videoPoster = "https://example.org/background.png";
   doc.theme.videoBackground = "off";
   expect(JSON.stringify(buildPublicSnapshot(doc))).not.toContain("example.org");
+});
+
+it("preserves clip trims through lead changes and bounds them to loaded video", () => {
+  const project = samplePortfolio().projects[0]!;
+  const clips = ["first", "second"].map((title, index) => ({
+    title, poster: "", url: "https://example.org/" + title + ".mp4", trim: { start: index + 1, end: 5 },
+  }));
+  const saved = Project.parse({ ...project, ...clipFields(clips.toReversed()) });
+  expect(projectClips(saved)).toEqual(clips.toReversed());
+  expect(playbackRange(4, saved.previewTrim)).toEqual({ start: 2, end: 4 });
+  expect(playbackRange(1, saved.previewTrim)).toEqual({ start: 0, end: 1 });
+  expect(Project.safeParse({ ...saved, previewTrim: { start: 3, end: 2 } }).success).toBe(false);
 });

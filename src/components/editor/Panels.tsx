@@ -283,9 +283,9 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
         {doc.theme.videoBackground === "custom" && (
           <>
             <UrlInput video label="Background video URL" value={doc.theme.videoUrl ?? ""} onCommit={(videoUrl) =>
-              commit({ ...doc, theme: { ...doc.theme, videoUrl, videoPoster: "" } }, "Changed video link", "theme:videoUrl")} />
-            <VideoEditor backend={backend} background clips={doc.theme.videoUrl ? [{ url: doc.theme.videoUrl, poster: doc.theme.videoPoster ?? "", title: "" }] : []}
-              onChange={([clip]) => commit({ ...doc, theme: { ...doc.theme, videoUrl: clip?.url ?? "", videoPoster: clip?.poster ?? "" } }, "Changed background video")} />
+              commit({ ...doc, theme: { ...doc.theme, videoUrl, videoPoster: "", videoTrim: undefined } }, "Changed video link", "theme:videoUrl")} />
+            <VideoEditor backend={backend} background clips={doc.theme.videoUrl ? [{ url: doc.theme.videoUrl, poster: doc.theme.videoPoster ?? "", title: "", trim: doc.theme.videoTrim }] : []}
+              onChange={([clip]) => commit({ ...doc, theme: { ...doc.theme, videoUrl: clip?.url ?? "", videoPoster: clip?.poster ?? "", videoTrim: clip?.trim } }, "Changed background video")} />
           </>
         )}
         {doc.theme.videoBackground && doc.theme.videoBackground !== "off" && (
@@ -339,7 +339,7 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
           <UrlInput label="Live link" value={item.url} onCommit={(url) => set({ url }, "url")} />
           {!item.isPrivate && <UrlInput label="Code link" value={item.repoUrl} onCommit={(repoUrl) => set({ repoUrl }, "repo")} />}
           <UrlInput video label="Project preview video URL" value={item.previewVideo ?? ""} onCommit={(previewVideo) =>
-            set(previewVideo ? { previewVideo, previewPoster: "" } : clipFields(projectClips(item).slice(1)), "previewVideo")} />
+            set(previewVideo ? { previewVideo, previewPoster: "", previewTrim: undefined } : clipFields(projectClips(item).slice(1)), "previewVideo")} />
           <VideoEditor clips={projectClips(item)} backend={backend} onChange={(clips) => set(clipFields(clips), "clips")} />
           <details className="border-y border-line py-2">
             <summary className="cursor-pointer font-semibold">Case study</summary>

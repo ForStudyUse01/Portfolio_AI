@@ -34,7 +34,7 @@ export interface EditorBackend {
   draftCopy(doc: PortfolioDoc): Promise<Proposal>;
   resolve(id: string, status: "applied" | "discarded"): Promise<void>;
   revisions(): Promise<Revision[]>;
-  uploadVideo(file: File, progress: (percent: number) => void, signal: AbortSignal): Promise<string>;
+  uploadVideo(file: File, progress: (percent: number, phase: "upload" | "compress") => void, signal: AbortSignal): Promise<string>;
   uploadImage(file: File): Promise<string>;
   publish(slug: string): Promise<PublishInfo>;
   setVisibility(isPublic: boolean): Promise<PublishInfo>;

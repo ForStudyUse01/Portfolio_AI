@@ -45,17 +45,17 @@ export function Effects({
   const [media, setMedia] = useState<{ reduced: boolean; finePointer: boolean } | null>(null);
   // Strings, so that typing elsewhere in the editor does not restart anything.
   const colours = `${theme.accent} ${theme.background} ${theme.backdrop}`;
-  const { videoBackground, videoPlayback, videoUrl, videoPoster } = theme;
+  const { videoBackground, videoPlayback, videoUrl, videoPoster, videoTrim } = theme;
   useEffect(() => {
     const root = anchor.current?.parentElement;
     if (!root || editable || !videoBackground || videoBackground === "off" || !media || media.reduced || level === "none") return;
     let live = true;
     let cleanup: Cleanup | undefined;
     void import("./video").then(({ mountVideo }) => {
-      if (live) cleanup = mountVideo(root, videoBackground, videoPlayback ?? "scroll", videoUrl, videoPoster);
+      if (live) cleanup = mountVideo(root, videoBackground, videoPlayback ?? "scroll", videoUrl, videoPoster, videoTrim);
     }).catch(() => {});
     return () => { live = false; cleanup?.(); };
-  }, [editable, videoBackground, videoPlayback, videoUrl, videoPoster, level, media, template]);
+  }, [editable, videoBackground, videoPlayback, videoUrl, videoPoster, videoTrim?.start, videoTrim?.end, level, media, template]);
   const works = JSON.stringify(projects.filter((p) => p.visible).map((p) => ({ title: p.title, image: p.imageUrl || undefined })));
 
   useEffect(() => {

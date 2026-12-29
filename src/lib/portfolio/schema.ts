@@ -44,6 +44,9 @@ export function isVideoUrl(value: string) {
 }
 const VideoUrl = z.string().max(500).refine(isVideoUrl, "Use a direct HTTPS video link.");
 
+const VideoTrim = z.object({ start: z.number().min(0).max(86400), end: z.number().positive().max(86400) })
+  .refine(trim => trim.end - trim.start >= .1, "Keep at least 0.1 seconds.").optional();
+
 const short = z.string().max(200);
 const medium = z.string().max(600);
 const long = z.string().max(4000);
@@ -83,6 +86,7 @@ export const Theme = z
     videoBackground: z.enum(["off", "aurora", "sunset", "custom"]).optional(),
     videoUrl: VideoUrl.optional(),
     videoPoster: ImageUrl.optional(),
+    videoTrim: VideoTrim,
     videoPlayback: z.enum(["scroll", "loop"]).optional(),
     cinematicScroll: z.boolean().optional(),
     pointerEffects: z.boolean().optional(),
@@ -131,8 +135,9 @@ export const Project = z.object({
   previewVideo: VideoUrl.optional(),
   previewTitle: short.optional(),
   previewPoster: ImageUrl.optional(),
+  previewTrim: VideoTrim,
   videoGallery: z.array(z.object({
-    url: VideoUrl.refine(Boolean), poster: ImageUrl, title: short,
+    url: VideoUrl.refine(Boolean), poster: ImageUrl, title: short, trim: VideoTrim,
   })).max(5).optional(),
   caseStudy: z.object({ challenge: long, approach: long, outcome: long }).optional(),
   gallery: z.array(ImageUrl.refine(Boolean)).max(5).optional(),
