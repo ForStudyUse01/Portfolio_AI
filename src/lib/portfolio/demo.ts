@@ -2,12 +2,19 @@ import { asset } from "@/lib/preview";
 import { sampleShowcase } from "./sample";
 import type { TemplateId } from "./schema";
 
+export const DEMO_CASE_TEMPLATES = ["signal", "pressbook", "field-journal", "title-sequence", "daylight"] as const;
+export function hasDemoCase(id: string): id is (typeof DEMO_CASE_TEMPLATES)[number] {
+  return DEMO_CASE_TEMPLATES.some(template => template === id);
+}
+
 /** Full-page fictional demos only. Keep the editor and saved drafts free of sample media. */
 export function demoPortfolio(id: TemplateId) {
   const doc = sampleShowcase(id);
-  if (id !== "signal" && id !== "pressbook") return doc;
-  doc.theme.videoBackground = id === "signal" ? "aurora" : "sunset";
-  doc.theme.videoPlayback = id === "signal" ? "scroll" : "loop";
+  if (!hasDemoCase(id)) return doc;
+  if (id === "signal" || id === "pressbook") {
+    doc.theme.videoBackground = id === "signal" ? "aurora" : "sunset";
+    doc.theme.videoPlayback = id === "signal" ? "scroll" : "loop";
+  }
   const ledger = doc.projects.find(p => p.id === "ledger");
   if (ledger) {
     ledger.imageUrl = asset("/ledger-volume.svg");
@@ -23,6 +30,12 @@ export function demoPortfolio(id: TemplateId) {
       approach: "I gave each payment a stable reference and recorded its debit and credit together in a single database transaction. A retry with the same reference returns the original receipt.\n\nFor support, I built a chronological view that shows the balance after each entry. The chart above shows activity by day. The audit log below follows one account.",
       outcome: "In a replay of the timeout scenario, both requests returned the same receipt and the account showed one credit. Support could trace the change without asking an engineer to query the database.",
     };
+  }
+  if (id === "field-journal" || id === "title-sequence" || id === "daylight") {
+    const trace = doc.projects.find(project => project.id === "trace");
+    if (trace) {
+      trace.imageUrl = asset("/tracepaper-sample.webp");
+    }
   }
   return doc;
 }

@@ -11,6 +11,7 @@ import "./showcase.css";
 import "./templates/templates.css";
 import "./templates/more.css";
 import "./templates/studio.css";
+import "./templates/collection.css";
 import "./cinema.css";
 import { themeVars } from "./style";
 

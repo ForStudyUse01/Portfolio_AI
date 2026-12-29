@@ -58,7 +58,7 @@ const anon = <T = Record<string, unknown>>(sql: string, params?: unknown[]) => a
 beforeAll(async () => {
   pg = new PGlite();
   await pg.exec(SUPABASE_STUB);
-  for (const file of ["0001_schema.sql", "0002_storage.sql", "0003_template_names.sql", "0004_public_lookup_by_address.sql", "0005_ten_more_templates.sql", "0006_studio_templates.sql", "0007_portfolio_videos.sql"]) {
+  for (const file of ["0001_schema.sql", "0002_storage.sql", "0003_template_names.sql", "0004_public_lookup_by_address.sql", "0005_ten_more_templates.sql", "0006_studio_templates.sql", "0007_portfolio_videos.sql", "0008_collection_templates.sql"]) {
     await pg.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8"));
   }
   await pg.query("insert into auth.users (id, raw_user_meta_data) values ($1, $2), ($3, null)", [ALICE, { full_name: "Alice" }, BOB]);

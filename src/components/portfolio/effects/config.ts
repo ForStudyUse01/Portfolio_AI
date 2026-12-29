@@ -90,6 +90,9 @@ export const TEMPLATE_EFFECTS: Record<TemplateId, EffectUse[]> = {
   journal: [use("bookFlip", ".jr-projects .x-projects"), use("flashlight", ".jr-hero, .jr-section")],
   signal: [use("flashlight", ".st-hero")],
   pressbook: [use("silkPage", ".st-hero")],
+  "field-journal": [use("liquidGlass", ".co-project .pf-shot", { variant: "lens" })],
+  "title-sequence": [use("flashlight", ".co-hero")],
+  daylight: [use("liquidGlass", ".co-project", { variant: "sheen" })],
   blueprint: [
     use("liquidGlass", ".bp-data > div", { variant: "sheen" }),
     use("liquidGlass", ".bp-part img.pf-shot", { variant: "lens" }),

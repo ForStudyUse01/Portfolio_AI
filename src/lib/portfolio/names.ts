@@ -18,5 +18,8 @@ export const TEMPLATE_NAMES: Record<TemplateId, string> = {
   journal: "Research Paper",
   signal: "Night Signal",
   pressbook: "Pressbook",
+  "field-journal": "Field Journal",
+  "title-sequence": "Title Sequence",
+  daylight: "Daylight Studio",
   blueprint: "Spec Sheet",
 };

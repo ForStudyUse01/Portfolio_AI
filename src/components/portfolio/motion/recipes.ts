@@ -252,6 +252,18 @@ export const RECIPES: Record<TemplateId, Recipe> = {
     reveal: [{ sel: ".st-section h2", fx: "mask", duration: 0.75, ease: SLOW }],
     track: [],
   },
+  "field-journal": {
+    reveal: [{ sel: ".co-project", fx: "mask", duration: .78, stagger: .1 }],
+    track: [],
+  },
+  "title-sequence": {
+    reveal: [{ sel: ".co-project", fx: "curtain", duration: .95, ease: SLOW }],
+    track: [{ sel: ".co-hero", mode: "exit" }],
+  },
+  daylight: {
+    reveal: [{ sel: ".co-project", fx: "rise", duration: .64, stagger: .12 }],
+    track: [],
+  },
   blueprint: {
     reveal: [
       { sel: ".bp-part", fx: "wipe", stagger: 0.12, duration: 0.75, ease: CRISP },

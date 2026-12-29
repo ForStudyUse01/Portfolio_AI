@@ -32,7 +32,7 @@ export default function Home() {
 
         <section className="pb-24 pt-8">
           <div className="mx-auto mb-12 max-w-6xl px-4">
-            <h2 className="title-type text-scene">Seventeen ways to be seen</h2>
+            <h2 className="title-type text-scene">Find a layout for your work</h2>
             <p className="mt-3 max-w-xl text-lg text-muted">Try different layouts with the same content. Switch whenever you like.</p>
           </div>
           <TemplateWall />

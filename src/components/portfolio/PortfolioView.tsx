@@ -18,12 +18,14 @@ import { Letter } from "./templates/letter";
 import { Chapters } from "./templates/chapters";
 import { Journal } from "./templates/journal";
 import { Blueprint } from "./templates/blueprint";
+import { Collection } from "./templates/collection";
 import { Studio } from "./templates/studio";
 import "./base.css";
 import "./cinema.css";
 import "./showcase.css";
 import "./lighting.css";
 import "./templates/studio.css";
+import "./templates/collection.css";
 import "./templates/templates.css";
 import "./templates/more.css";
 import "./motion/motion.css";
@@ -50,6 +52,9 @@ export const TEMPLATES: Record<TemplateId, { name: string; description: string; 
   journal: { name: "Research Paper", description: "A title block, an abstract and numbered sections.", render: Journal },
   signal: { name: "Night Signal", description: "A luminous waveform beside your name and alternating project spreads.", render: Studio },
   pressbook: { name: "Pressbook", description: "A serif masthead, numbered sections and paired project covers.", render: Studio },
+  "field-journal": { name: "Field Journal", description: "Earth tones, a masthead and a full-width lead project.", render: Collection },
+  "title-sequence": { name: "Title Sequence", description: "A dark opening frame and widescreen project stills.", render: Collection },
+  daylight: { name: "Daylight Studio", description: "Warm color, a split introduction and offset project pairs.", render: Collection },
   blueprint: { name: "Spec Sheet", description: "A drawing title block and framed parts on a drafting grid.", render: Blueprint },
 };
 
