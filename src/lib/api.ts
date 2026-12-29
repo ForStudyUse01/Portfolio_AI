@@ -5,6 +5,7 @@ import { hasDatabase } from "@/lib/env";
 import { logSecurityEvent } from "@/lib/security/events";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { isSameOrigin } from "@/lib/security/request";
+import { readBoundedBody } from "@/lib/security/body";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 export class ApiError extends Error {
@@ -34,6 +35,14 @@ interface Options<S extends z.ZodType> {
 export const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
+export async function boundedMultipart(request: Request, maxBytes: number) {
+  const type = request.headers.get("content-type") ?? "";
+  if (!/^multipart\/form-data\s*;/i.test(type)) throw new ApiError(415, "Use a multipart file upload.");
+  const bytes = await readBoundedBody(request, maxBytes);
+  if (!bytes) throw new ApiError(413, "That upload is too large.");
+  return new Response(bytes, { headers: { "Content-Type": type } }).formData().catch(() => null);
+}
+
 /** Every private API route goes through here: origin, auth, rate limit, validation, errors. */
 export function authedRoute<S extends z.ZodType = z.ZodUndefined>(
   options: Options<S>,
@@ -60,8 +69,9 @@ export function authedRoute<S extends z.ZodType = z.ZodUndefined>(
 
       let body: unknown;
       if (options.body) {
-        const raw = await request.text();
-        if (raw.length > (options.maxBytes ?? 600_000)) throw new ApiError(413, "That request is too large.");
+        const bytes = await readBoundedBody(request, options.maxBytes ?? 600_000);
+        if (!bytes) throw new ApiError(413, "That request is too large.");
+        const raw = new TextDecoder().decode(bytes);
         let parsedJson: unknown;
         try {
           parsedJson = JSON.parse(raw || "{}");

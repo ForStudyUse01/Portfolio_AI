@@ -11,7 +11,8 @@ vi.mock("@/lib/supabase/server", () => ({
   createSupabaseAdmin: () => null,
 }));
 
-import { authedRoute } from "@/lib/api";
+import { authedRoute, boundedMultipart } from "@/lib/api";
+import { readBoundedBody } from "@/lib/security/body";
 import { memoryRateLimit } from "@/lib/security/rate-limit";
 import { isSameOrigin, safeNextPath } from "@/lib/security/request";
 
@@ -68,6 +69,22 @@ describe("request helpers", () => {
 
   it("accepts same-origin fetches", () => {
     expect(isSameOrigin(request("{}", { "sec-fetch-site": "same-origin" }))).toBe(true);
+  });
+
+  it("checks the full origin against the request URL", () => {
+    expect(isSameOrigin(request("{}", { origin: "https://app.test" }))).toBe(false);
+    expect(isSameOrigin(request("{}", { origin: "http://other.test", "x-forwarded-host": "other.test" }))).toBe(false);
+  });
+
+  it("limits bytes without requiring Content-Length and accepts valid multipart uploads", async () => {
+    const multibyte = request("éééé");
+    expect(multibyte.headers.get("content-length")).toBeNull();
+    expect(await readBoundedBody(multibyte, 6)).toBeNull();
+    const form = new FormData();
+    form.set("file", new File(["sample"], "test.txt"));
+    const upload = new Request("http://app.test/api/media", { method: "POST", body: form });
+    const parsed = await boundedMultipart(upload, 1024);
+    expect(await (parsed?.get("file") as File).text()).toBe("sample");
   });
 
   it("counts attempts per window", () => {

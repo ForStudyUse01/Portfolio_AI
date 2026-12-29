@@ -1,12 +1,9 @@
-import { ApiError, authedRoute } from "@/lib/api";
+import { ApiError, authedRoute, boundedMultipart } from "@/lib/api";
 import { MAX_IMAGE_BYTES, sniffImage } from "@/lib/files";
 
 /** Profile and project images. Type is decided by the bytes, never by the filename. */
 export const POST = authedRoute({ limit: { name: "media", max: 20, windowSeconds: 600 } }, async ({ db, user, request }) => {
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_IMAGE_BYTES + 100_000) {
-    throw new ApiError(413, "Images must be 2 MB or smaller.");
-  }
-  const form = await request.formData().catch(() => null);
+  const form = await boundedMultipart(request, MAX_IMAGE_BYTES + 100_000);
   const file = form?.get("file");
   if (!(file instanceof File)) throw new ApiError(400, "Choose an image to upload.");
   if (file.size > MAX_IMAGE_BYTES) throw new ApiError(413, "Images must be 2 MB or smaller.");

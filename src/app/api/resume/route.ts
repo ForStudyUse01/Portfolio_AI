@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ApiError, authedRoute } from "@/lib/api";
+import { ApiError, authedRoute, boundedMultipart } from "@/lib/api";
 import { MAX_RESUME_BYTES, RESUME_TYPES, sniffResume } from "@/lib/files";
 
 const COLUMNS = "id, file_name, size_bytes, status, error, extraction, created_at, updated_at";
@@ -18,10 +18,7 @@ export const GET = authedRoute({}, async ({ db, user }) => {
 
 /** Upload (or replace) the resume. The file goes to a private bucket. */
 export const POST = authedRoute({ limit: { name: "resume-upload", max: 10, windowSeconds: 900 } }, async ({ db, user, request }) => {
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_RESUME_BYTES + 100_000) {
-    throw new ApiError(413, "Resumes must be 5 MB or smaller.");
-  }
-  const form = await request.formData().catch(() => null);
+  const form = await boundedMultipart(request, MAX_RESUME_BYTES + 100_000);
   const file = form?.get("file");
   if (!(file instanceof File)) throw new ApiError(400, "Choose a PDF or DOCX file.");
   if (file.size > MAX_RESUME_BYTES) throw new ApiError(413, "Resumes must be 5 MB or smaller.");

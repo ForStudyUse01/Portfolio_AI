@@ -2,11 +2,13 @@ import { githubConfig } from "@/lib/env";
 import { verifyWebhookSignature } from "@/lib/github/app";
 import { logSecurityEvent } from "@/lib/security/events";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
+import { readBoundedBody } from "@/lib/security/body";
 
 /** Keeps access in step when someone uninstalls or changes the app on GitHub. */
 export async function POST(request: Request) {
-  const body = await request.text();
-  if (body.length > 1_000_000) return new Response("too large", { status: 413 });
+  const bytes = await readBoundedBody(request, 1_000_000);
+  if (!bytes) return new Response("too large", { status: 413 });
+  const body = new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
   if (!verifyWebhookSignature(githubConfig().webhookSecret, body, request.headers.get("x-hub-signature-256"))) {
     await logSecurityEvent("webhook_bad_signature");
     return new Response("bad signature", { status: 401 });

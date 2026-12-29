@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocalDatabase, SESSION_COOKIE } from "@/lib/env";
+import { isSameOrigin } from "@/lib/security/request";
 
 // Kept as `middleware` (edge runtime): the Cloudflare adapter runs it on Workers.
 
@@ -23,9 +24,37 @@ function contentSecurityPolicy(nonce: string) {
   ].join("; ");
 }
 
+function secureResponse(response: NextResponse, csp: string, privateResponse: boolean) {
+  response.headers.set("Content-Security-Policy", csp);
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  if (process.env.NODE_ENV === "production") {
+    response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
+  }
+  if (privateResponse) response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
+
 export async function middleware(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const csp = contentSecurityPolicy(nonce);
+  const path = request.nextUrl.pathname;
+  const api = path === "/api" || path.startsWith("/api/");
+  const isPrivate = /^\/(dashboard|preview)(\/|$)/.test(path);
+  const finish = (response: NextResponse) => secureResponse(response, csp, api || isPrivate);
+
+  // Deployment-level protection on Vercel is mirrored for other hosts.
+  if (/(^|\/)\.(git|env)([./]|$)/.test(path)) {
+    return secureResponse(new NextResponse("Forbidden", { status: 403 }), csp, true);
+  }
+  const browserMutation = api && !/^\/(api\/github\/webhook)\/?$/.test(path) &&
+    !["GET", "HEAD", "OPTIONS"].includes(request.method);
+  if (browserMutation && !isSameOrigin(request)) {
+    return finish(NextResponse.json({ error: "This request did not come from the app.", code: "bad_origin" }, { status: 403 }));
+  }
+
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("content-security-policy", csp);
@@ -33,20 +62,18 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: requestHeaders } });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const path = request.nextUrl.pathname;
-  const isPrivate = path.startsWith("/dashboard") || path.startsWith("/preview");
 
   const loginRedirect = () => {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", path);
-    return NextResponse.redirect(login);
+    return finish(NextResponse.redirect(login));
   };
 
   if (isLocalDatabase()) {
     // The edge runtime cannot open the database, so this only turns away visitors with no
     // cookie at all. requireUser() and authedRoute() check the session itself.
     if (isPrivate && !request.cookies.has(SESSION_COOKIE)) return loginRedirect();
-  } else if (url && key && !path.startsWith("/u/")) {
+  } else if (url && key && !api && !path.startsWith("/u/")) {
     // Public portfolios never touch the visitor's session.
     const supabase = createServerClient(url, key, {
       cookieOptions: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" },
@@ -64,19 +91,10 @@ export async function middleware(request: NextRequest) {
     const { data } = await supabase.auth.getUser();
     if (isPrivate && !data.user) return loginRedirect();
   } else if (isPrivate) {
-    return NextResponse.redirect(new URL("/setup", request.url));
+    return finish(NextResponse.redirect(new URL("/setup", request.url)));
   }
 
-  response.headers.set("Content-Security-Policy", csp);
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  if (process.env.NODE_ENV === "production") {
-    response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
-  }
-  if (isPrivate) response.headers.set("Cache-Control", "private, no-store");
-  return response;
+  return finish(response);
 }
 
 export const config = {
