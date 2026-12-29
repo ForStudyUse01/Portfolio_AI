@@ -46,7 +46,7 @@ export function Swiss({ ctx }: TemplateProps) {
                     <h3 {...el(ctx, `project.${p.id}.title`)}>{p.title}</h3>
                     <p {...el(ctx, `project.${p.id}.description`)}>{p.description}</p>
                     <Tech items={p.tech} />
-                    <ProjectLinks url={p.url} repoUrl={p.repoUrl} />
+                    <ProjectLinks project={p} />
                   </div>
               </article>
             ))}

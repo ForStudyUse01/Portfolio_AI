@@ -101,7 +101,7 @@ The only way a model can modify a portfolio ([source](../src/lib/portfolio/chang
 | `set_style` | `target`, `style` |
 | `reset_style` | `target` |
 | `set_theme` | `theme`: any of `accent`, `background`, `fontPair`, `density`, `motion`, `scene3d`, `backdrop` |
-| `set_template` | `templateId`: `swiss`, `obsidian`, `minimal`, `creative`, `brutalist`, `dossier`, `timeline`, `bento`, `register`, `gallery`, `poster`, `letter`, `chapters`, `journal` or `blueprint` |
+| `set_template` | `templateId`: `swiss`, `obsidian`, `minimal`, `creative`, `brutalist`, `dossier`, `timeline`, `bento`, `register`, `gallery`, `poster`, `letter`, `chapters`, `journal`, `blueprint`, `signal` or `pressbook` |
 | `reorder_sections` | `order`: section ids |
 | `reorder_projects` | `order`: project ids |
 | `set_section_visibility` | `sectionId`, `visible` |

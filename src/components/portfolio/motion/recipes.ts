@@ -244,6 +244,14 @@ export const RECIPES: Record<TemplateId, Recipe> = {
     track: [],
   },
   // Spec Sheet: frames are drafted, then their rows are filled in.
+  signal: {
+    reveal: [{ sel: ".st-section h2", fx: "sweep-left", duration: 0.6, ease: CRISP }],
+    track: [],
+  },
+  pressbook: {
+    reveal: [{ sel: ".st-section h2", fx: "mask", duration: 0.75, ease: SLOW }],
+    track: [],
+  },
   blueprint: {
     reveal: [
       { sel: ".bp-part", fx: "wipe", stagger: 0.12, duration: 0.75, ease: CRISP },

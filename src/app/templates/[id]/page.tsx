@@ -1,3 +1,4 @@
+import { asset } from "@/lib/preview";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,6 +23,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TemplateDemo({ params }: Props) {
   const id = find((await params).id);
   if (!id) notFound();
+  const doc = sampleShowcase(id);
+  if (id === "signal" || id === "pressbook") {
+    const ledger = doc.projects.find((p) => p.id === "ledger");
+    if (ledger) {
+      ledger.imageUrl = asset("/ledger-volume.svg");
+      ledger.gallery = [asset("/ledger-audit.svg")];
+    }
+  }
   return (
     <>
       <p className="flex flex-wrap justify-between gap-2 border-b border-line bg-paper px-4 py-2 text-sm">
@@ -30,7 +39,7 @@ export default async function TemplateDemo({ params }: Props) {
           All templates
         </Link>
       </p>
-      <PortfolioView doc={sampleShowcase(id)} as="main" />
+      <PortfolioView doc={doc} as="main" />
     </>
   );
 }

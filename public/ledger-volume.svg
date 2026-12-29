@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600">
+ <rect width="960" height="600" fill="#183c36"/>
+ <g fill="#f4f4d8" font-family="Arial,sans-serif">
+  <text x="65" y="90" font-size="42" font-weight="bold">Ledgerline</text>
+  <text x="65" y="178" font-size="25">Transactions this month</text>
+  <text x="65" y="269" font-size="88">82,160</text>
+  <text x="65" y="550" font-size="20">01 JUN</text><text x="817" y="550" font-size="20">30 JUN</text>
+ </g>
+ <path stroke="#c9fc91" stroke-width="32" d="M85 500V450 M140 500V410 M195 500V415 M250 500V345 M305 500V370 M360 500V320 M415 500V230 M470 500V320 M525 500V275 M580 500V220 M635 500V245 M690 500V190 M745 500V130 M800 500V205 M855 500V100"/>
+</svg>

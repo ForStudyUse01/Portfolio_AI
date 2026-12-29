@@ -280,7 +280,29 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
           {joined("Technologies", item.tech, ",", (tech) => set({ tech: tech.slice(0, 20).map((t) => t.slice(0, 60)) }, "tech"))}
           <UrlInput label="Live link" value={item.url} onCommit={(url) => set({ url }, "url")} />
           {!item.isPrivate && <UrlInput label="Code link" value={item.repoUrl} onCommit={(repoUrl) => set({ repoUrl }, "repo")} />}
-          <ImageField label="Project image" value={item.imageUrl} backend={backend} onChange={(imageUrl) => set({ imageUrl }, "image")} />
+          <ImageField label="Project thumbnail" value={item.imageUrl} backend={backend} onChange={(url) => {
+            const gallery = [...(item.gallery ?? [])];
+            set({ imageUrl: url || gallery.shift() || "", gallery }, "image");
+          }} />
+          {item.gallery?.map((url, index) => (
+            <div key={url} className="flex flex-wrap items-center gap-3 text-sm">
+              <img className="size-14 rounded-control object-cover" src={url} alt={`Project image ${index + 2}`} />
+              <button type="button" className="underline" onClick={() => {
+                const gallery = [...(item.gallery ?? [])];
+                gallery.splice(index, 1, item.imageUrl);
+                set({ imageUrl: url, gallery }, "image");
+              }}>Use as thumbnail</button>
+              <button type="button" className="underline" onClick={() =>
+                set({ gallery: item.gallery?.filter((_, i) => i !== index) }, "image")
+              }>Remove</button>
+            </div>
+          ))}
+          {item.imageUrl && (item.gallery?.length ?? 0) < 5 && (
+            <ImageField label="Add gallery image" value="" backend={backend} onChange={(url) =>
+              set({ gallery: [...(item.gallery ?? []), url] }, "image")
+            } />
+          )}
+          <p className="text-xs text-muted">Up to 6 images including the thumbnail. PNG, JPEG or WebP, 2 MB each.</p>
         </>
       ))}
 

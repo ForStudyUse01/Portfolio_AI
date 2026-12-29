@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600">
+ <rect width="960" height="600" fill="#ebf4dc"/>
+ <g fill="#183c36" font-family="Arial,sans-serif">
+  <text x="65" y="90" font-size="42" font-weight="bold">Ledgerline / Audit log</text>
+  <g font-size="26" font-family="monospace">
+   <text x="65" y="180">Time</text><text x="310" y="180">Entry</text><text x="720" y="180">Balance</text>
+   <text x="65" y="267">11:42:06</text><text x="310" y="267">Opening balance</text><text x="720" y="267">$480.00</text>
+   <text x="65" y="357">11:42:19</text><text x="310" y="357">Payment received</text><text x="720" y="357">$620.00</text>
+   <text x="65" y="447">11:43:01</text><text x="310" y="447">Transfer settled</text><text x="720" y="447">$520.00</text>
+  </g>
+ </g>
+ <path stroke="#183c36" d="M65 205H890M65 295H890M65 385H890M65 475H890"/>
+</svg>

@@ -1,3 +1,4 @@
+import { ProjectGallery } from "./ProjectGallery";
 import type { ReactNode } from "react";
 import { describeElement } from "@/lib/portfolio/elements";
 import type { Experience, PortfolioDoc, Section, SocialLink } from "@/lib/portfolio/schema";
@@ -129,7 +130,17 @@ export function ContactLinks({ ctx, className }: { ctx: RenderContext; className
   );
 }
 
-export function ProjectLinks({ url, repoUrl }: { url: string; repoUrl: string }) {
+export function ProjectLinks({ project }: { project: PortfolioDoc["projects"][number] }) {
+  const { url, repoUrl, imageUrl, gallery, title } = project;
+  return (
+    <>
+      {imageUrl && <ProjectGallery title={title} images={[imageUrl, ...(gallery ?? [])]} />}
+      <ProjectUrls url={url} repoUrl={repoUrl} />
+    </>
+  );
+}
+
+function ProjectUrls({ url, repoUrl }: { url: string; repoUrl: string }) {
   if (!url && !repoUrl) return null;
   return (
     <p className="pf-project-links">

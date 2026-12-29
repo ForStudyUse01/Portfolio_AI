@@ -16,5 +16,7 @@ export const TEMPLATE_NAMES: Record<TemplateId, string> = {
   letter: "Open Letter",
   chapters: "Full-Screen Chapters",
   journal: "Research Paper",
+  signal: "Night Signal",
+  pressbook: "Pressbook",
   blueprint: "Spec Sheet",
 };

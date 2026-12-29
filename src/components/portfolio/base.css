@@ -115,3 +115,9 @@
 }
 .pf ::selection { background: var(--pf-accent); color: var(--pf-on-accent); }
 .pf[data-motion="none"] * { animation: none !important; transition: none !important; }
+
+.pf-gallery button { cursor: pointer; text-decoration: underline; text-underline-offset: .25em; padding-block: .5rem; }
+.pf-gallery dialog { margin: auto; padding: 1rem; background: #121316; color: white; width: min(94vw, 72rem); font: 1rem/1.5 system-ui, sans-serif; }
+.pf-gallery dialog::backdrop { background: rgb(0 0 0 / .85); }
+.pf-gallery dialog > div { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.pf .pf-gallery dialog img { display: block; width: 100%; height: 68dvh; object-fit: contain; }

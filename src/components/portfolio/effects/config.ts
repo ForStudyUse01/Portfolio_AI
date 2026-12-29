@@ -88,6 +88,8 @@ export const TEMPLATE_EFFECTS: Record<TemplateId, EffectUse[]> = {
   letter: [use("bookFlip", ".lt-experience .x-entries"), use("silkPage", ".lt-hero")],
   chapters: [use("pourScroll", ".ch-panel:not(.ch-hero)"), use("sunsetScroll", ":root")],
   journal: [use("bookFlip", ".jr-projects .x-projects"), use("flashlight", ".jr-hero, .jr-section")],
+  signal: [use("flashlight", ".st-hero")],
+  pressbook: [use("silkPage", ".st-hero")],
   blueprint: [
     use("liquidGlass", ".bp-data > div", { variant: "sheen" }),
     use("liquidGlass", ".bp-part img.pf-shot", { variant: "lens" }),
