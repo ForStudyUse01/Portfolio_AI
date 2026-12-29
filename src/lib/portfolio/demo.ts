@@ -47,7 +47,15 @@ export function demoPortfolio(id: TemplateId) {
         title: "Orbit Lamp",
         description: "A compact desk lamp with two concentric shades around a green glass globe.",
         tech: ["3D modeling", "Product design"],
-        model: { url: asset("/orbit-lamp.glb"), name: "Orbit Lamp" },
+        model: {
+          url: asset("/orbit-lamp-motion.glb"),
+          name: "Orbit Lamp",
+          lighting: { color: "#ffcc8b", key: 3.5, fill: 1.6, ambient: 1.6, background: "#233638" },
+          hotspots: [
+            { mesh: 4, point: [0.16, 0.11, 0.35], title: "Glass globe", description: "The translucent green globe softens the light and sits between the two rings." },
+            { mesh: 0, point: [0.23, 0.08, 0.65], title: "Weighted base", description: "A wide, low base keeps the lamp stable while the upper assembly stays visually light." },
+          ],
+        },
         imageUrl: "",
         gallery: [],
         url: "",

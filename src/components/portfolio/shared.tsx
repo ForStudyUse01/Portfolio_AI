@@ -144,7 +144,7 @@ export function ProjectLinks({ project, caseBase }: { caseBase?: string; project
   return (
     <>
       {imageUrl && <ProjectGallery title={title} images={[imageUrl, ...(gallery ?? [])]} />}
-      {project.model && caseBase && <ModelViewer src={project.model.url} title={title} poster={imageUrl} />}
+      {project.model && caseBase && <ModelViewer model={project.model} title={title} poster={imageUrl} />}
       {project.previewVideo && caseBase && <VideoPreview title={title} clips={projectClips(project)} />}
       {caseBase && hasStudy(project) && <Link className="pf-study-link" href={caseBase + project.id}>Read case study ↗</Link>}
       <ProjectUrls url={url} repoUrl={repoUrl} />

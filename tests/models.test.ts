@@ -27,3 +27,18 @@ it("keeps model references with visible projects and excludes hidden ones", () =
   saved.projects[0]!.visible = false;
   expect(buildPublicSnapshot(saved).projects.some(item => item.model)).toBe(false);
 });
+
+it("preserves hotspot anchors and custom lighting in a public snapshot", () => {
+  const draft = samplePortfolio();
+  const model = {
+    name: "Demo", url: "/files/portfolio-models/owner/1234.glb",
+    hotspots: [{ mesh: 2, point: [0, .5, 1], title: "Handle", description: "Machined aluminum." }],
+    lighting: { color: "#ffbb88", background: "#223344", key: 3, fill: 2, ambient: 1 },
+  };
+  draft.projects[0]!.model = PortfolioDoc.shape.projects.element.shape.model.parse(model);
+  expect(buildPublicSnapshot(PortfolioDoc.parse(draft)).projects[0]!.model).toEqual(model);
+  draft.projects[0]!.model!.lighting!.key = 7;
+  expect(PortfolioDoc.safeParse(draft).success).toBe(false);
+  const sample = Uint8Array.from(readFileSync("public/orbit-lamp-motion.glb"));
+  expect(() => checkModel(sample.buffer)).not.toThrow();
+});

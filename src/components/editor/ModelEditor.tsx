@@ -56,7 +56,7 @@ export function ModelEditor({ model, poster, enabled, onChange }: {
         {error && <p role="alert">{error}</p>}
         {model && <div className="space-y-2">
           <p className="break-all">{model.name}</p>
-          <ModelViewer src={model.url} title={model.name} poster={poster} />
+          <ModelViewer model={model} title={model.name} poster={poster} onChange={patch => onChange({ ...model, ...patch })} />
           <button type="button" className="underline" disabled={busy} onClick={() => onChange(undefined)}>Remove from project</button>
         </div>}
       </div>

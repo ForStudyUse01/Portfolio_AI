@@ -145,6 +145,19 @@ export const Project = z.object({
   model: z.object({
     url: z.string().max(600).regex(/^(?:https:\/\/[a-zA-Z0-9.:-]+\/storage\/v1\/object\/public|\/files)\/portfolio-models\/[a-zA-Z0-9_-]+\/[a-f0-9-]+\.glb$/),
     name: short,
+    hotspots: z.array(z.object({
+      mesh: z.number().int().min(0).max(1499),
+      point: z.tuple([z.number(), z.number(), z.number()]),
+      title: z.string().trim().min(1).max(80),
+      description: z.string().trim().max(500),
+    })).max(12).optional(),
+    lighting: z.object({
+      color: HexColor,
+      background: HexColor,
+      key: z.number().min(0).max(6),
+      fill: z.number().min(0).max(5),
+      ambient: z.number().min(0).max(4),
+    }).optional(),
   }).optional(),
   previewVideo: VideoUrl.optional(),
   previewTitle: short.optional(),
