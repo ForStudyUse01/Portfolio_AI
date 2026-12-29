@@ -70,6 +70,7 @@ export const Theme = z
     density: z.enum(["compact", "normal", "airy"]),
     motion: z.enum(["none", "subtle", "lively"]),
     lighting: z.enum(["off", "cinematic", "amber", "moonlight"]).optional(),
+    cinematicScroll: z.boolean().optional(),
     depth3d: z.boolean().optional(),
     scene3d: z.boolean(),
     backdrop: z.enum(["plain", "grid", "grain"]),

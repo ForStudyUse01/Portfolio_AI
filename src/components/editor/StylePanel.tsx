@@ -72,6 +72,12 @@ export function ThemeControls({ doc, commit }: { doc: PortfolioDoc; commit: Comm
           <option value="lively">Lively</option>
         </Select>
       </Field>
+      <Switch
+        label="Cinematic scrolling"
+        checked={theme.cinematicScroll ?? false}
+        onChange={(cinematicScroll) => set({ cinematicScroll }, "Toggled cinematic scrolling")}
+      />
+      <p className="text-xs text-muted">Smooth wheel scrolling, layered movement and project reveals. Choose Subtle or Lively motion and open the full preview to try it.</p>
       <Field label="Cinematic lighting" hint="Lights the opening section. Choose Lively motion for a slow shift in brightness.">
         <Select value={theme.lighting ?? "off"} onChange={(e) => set({ lighting: e.target.value as Theme["lighting"] }, "Changed cinematic lighting")}>
           <option value="off">Off</option>

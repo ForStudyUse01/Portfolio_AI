@@ -97,11 +97,13 @@ export function createMotion(
     recipe,
     level,
     onScroll,
+    scrollTo,
   }: {
     recipe: Recipe;
     /** "none" keeps navigation and progress but moves nothing. */
     level: "none" | "subtle" | "lively";
     onScroll: (state: ScrollState) => void;
+    scrollTo?: (goal: HTMLElement) => boolean;
   },
 ): Controller {
   const container = scroller(root);
@@ -306,7 +308,10 @@ export function createMotion(
     // A pinned element reports where it is pinned, not where it belongs.
     const pinned = getComputedStyle(goal).position === "sticky";
     if (pinned) goal.style.position = "relative";
-    goal.scrollIntoView({ behavior: moves ? "smooth" : "auto", block: "start" });
+    if (!scrollTo?.(goal)) {
+      const animate = moves && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      goal.scrollIntoView({ behavior: animate ? "smooth" : "auto", block: "start" });
+    }
     if (pinned) goal.style.removeProperty("position");
   };
 

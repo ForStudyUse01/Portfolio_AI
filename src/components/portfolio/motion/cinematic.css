@@ -1,0 +1,70 @@
+/* The browser samples the nearest scrolling viewport. Unsupported browsers
+   retain the ordinary template reveals and never start with hidden content. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pf[data-cinematic] {
+      --cin-distance: clamp(12px, 3cqi, 36px);
+      --cin-crop: 9%;
+    }
+    .pf[data-cinematic][data-motion="lively"] {
+      --cin-distance: clamp(22px, 5cqi, 64px);
+      --cin-crop: 16%;
+    }
+    .pf[data-cinematic] header.pf-section {
+      view-timeline-name: --cin-hero;
+    }
+    .pf[data-cinematic] header.pf-section :is(.pf-avatar, .st-wave, h1),
+    .pf[data-cinematic][data-lighting] header.pf-section::after {
+      animation: cin-far linear both;
+      animation-timeline: --cin-hero;
+      animation-range: exit 0% exit 100%;
+    }
+    .pf[data-cinematic] header.pf-section h1 {
+      animation-name: cin-near;
+    }
+    .pf[data-cinematic][data-lighting] header.pf-section::after {
+      animation-name: cin-light;
+    }
+    .pf[data-cinematic] :is(.pf-shot, .pf-cover, .mn-frame, .cr-shot) {
+      animation: cin-frame linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .pf[data-cinematic] .st-section .x-project {
+      view-timeline-name: --cin-project;
+    }
+    .pf[data-cinematic] .st-section .x-project-text {
+      animation: cin-caption linear both;
+      animation-timeline: --cin-project;
+      animation-range: entry 0% cover 60%;
+    }
+    .pf[data-cinematic] .st-section h2 {
+      animation: cin-heading linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+  }
+}
+
+@keyframes cin-far {
+  to { translate: 0 calc(2 * var(--cin-distance)); scale: .94; }
+}
+@keyframes cin-near {
+  to { translate: 0 calc(-1 * var(--cin-distance)); }
+}
+@keyframes cin-light {
+  to { translate: 0 calc(1.5 * var(--cin-distance)); opacity: .38; }
+}
+@keyframes cin-frame {
+  from { clip-path: inset(var(--cin-crop) var(--cin-crop) 0); translate: 0 var(--cin-distance); }
+  90% { clip-path: inset(0); }
+  to { clip-path: inset(-48px); translate: 0 0; }
+}
+@keyframes cin-caption {
+  from { translate: 0 calc(.65 * var(--cin-distance)); }
+  to { translate: 0 0; }
+}
+@keyframes cin-heading {
+  from { translate: 0 var(--cin-distance); }
+  to { translate: 0 0; }
+}
