@@ -78,6 +78,17 @@ export function ThemeControls({ doc, commit }: { doc: PortfolioDoc; commit: Comm
         onChange={(cinematicScroll) => set({ cinematicScroll }, "Toggled cinematic scrolling")}
       />
       <p className="text-xs text-muted">Smooth wheel scrolling, layered movement and project reveals. Choose Subtle or Lively motion and open the full preview to try it.</p>
+      <Switch
+        label="Cursor and magnetic buttons"
+        checked={theme.pointerEffects ?? false}
+        onChange={(pointerEffects) => set({ pointerEffects }, "Toggled pointer effects")}
+      />
+      <Switch
+        label="Cinematic page transitions"
+        checked={theme.pageTransitions ?? false}
+        onChange={(pageTransitions) => set({ pageTransitions }, "Toggled page transitions")}
+      />
+      <p className="text-xs text-muted">Try these in the full preview with motion enabled. Pointer effects require a mouse or trackpad.</p>
       <Field label="Cinematic lighting" hint="Lights the opening section. Choose Lively motion for a slow shift in brightness.">
         <Select value={theme.lighting ?? "off"} onChange={(e) => set({ lighting: e.target.value as Theme["lighting"] }, "Changed cinematic lighting")}>
           <option value="off">Off</option>

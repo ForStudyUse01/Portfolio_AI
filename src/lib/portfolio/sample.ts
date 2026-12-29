@@ -10,6 +10,8 @@ export function samplePortfolio(templateId: TemplateId = "minimal"): PortfolioDo
   if (templateId === "signal" || templateId === "pressbook") {
     doc.theme.depth3d = true;
     doc.theme.cinematicScroll = true;
+    doc.theme.pointerEffects = true;
+    doc.theme.pageTransitions = true;
   }
   if (templateId === "signal") doc.theme.lighting = "moonlight";
   if (templateId === "pressbook") doc.theme.lighting = "amber";

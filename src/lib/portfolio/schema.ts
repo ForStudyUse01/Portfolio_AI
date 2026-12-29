@@ -71,6 +71,8 @@ export const Theme = z
     motion: z.enum(["none", "subtle", "lively"]),
     lighting: z.enum(["off", "cinematic", "amber", "moonlight"]).optional(),
     cinematicScroll: z.boolean().optional(),
+    pointerEffects: z.boolean().optional(),
+    pageTransitions: z.boolean().optional(),
     depth3d: z.boolean().optional(),
     scene3d: z.boolean(),
     backdrop: z.enum(["plain", "grid", "grain"]),

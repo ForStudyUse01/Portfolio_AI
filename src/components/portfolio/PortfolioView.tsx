@@ -26,6 +26,7 @@ import "./templates/templates.css";
 import "./templates/more.css";
 import "./motion/motion.css";
 import "./motion/cinematic.css";
+import "./motion/interactions.css";
 import "./effects/effects.css";
 
 export const TEMPLATES: Record<TemplateId, { name: string; description: string; render: (p: TemplateProps) => React.ReactNode }> = {
@@ -66,6 +67,7 @@ export function PortfolioView({
 }) {
   const ctx: RenderContext = { doc, editable, changed };
   const Template = TEMPLATES[doc.templateId].render;
+  const transitions = doc.theme.pageTransitions && !still && !editable && doc.theme.motion !== "none";
   const cinematic = Boolean(doc.theme.cinematicScroll && !still && !editable && doc.theme.motion !== "none");
   const page = el(ctx, "page", `pf t-${doc.templateId}`);
   // Large name styles shrink for long words instead of breaking them.
@@ -73,8 +75,10 @@ export function PortfolioView({
   return (
     <Root {...page} style={{ "--pf-word": longestWord, ...themeVars(doc.theme), ...page.style } as React.CSSProperties} data-motion={doc.theme.motion} data-backdrop={doc.theme.backdrop}
       data-cinematic={cinematic || undefined}
+      data-transitions={transitions || undefined}
       data-lighting={doc.theme.lighting === "off" ? undefined : doc.theme.lighting}
       data-light-drift={!still && !editable && doc.theme.motion === "lively" ? "true" : undefined}>
+      {transitions && Root === "main" && <div className="pf-curtain" aria-hidden="true" />}
       {!still && <Motion smooth={cinematic && Root === "main"} template={doc.templateId} level={doc.theme.motion} chrome={!editable} />}
       <Template ctx={ctx} />
       <footer className="pf-footer">

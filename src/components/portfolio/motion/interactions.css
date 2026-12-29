@@ -1,0 +1,92 @@
+/* Keep the native pointer, selection cursor and focus indicators intact. */
+.pf-pointer, .pf-curtain { display: none; }
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .pf-pointer {
+    position: fixed;
+    display: block;
+    inset: 0 auto auto 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 1000;
+    mix-blend-mode: difference;
+    color: white;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+  .pf-pointer[data-mode] { opacity: 1; }
+  .pf-pointer::before {
+    content: "";
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border: 1px solid;
+    border-radius: 50%;
+    translate: -50% -50%;
+    opacity: .68;
+    transition: scale 240ms cubic-bezier(.2,.85,.3,1), background 180ms, opacity 180ms;
+  }
+  .pf-pointer[data-mode="link"]::before,
+  .pf-pointer[data-mode="button"]::before { scale: 1.55; background: #ffffff21; opacity: 1; }
+  .pf-pointer[data-mode="media"]::before { scale: 1.9; border-style: dashed; }
+  .pf[data-pointer] :is(.pf-button, .pf-gallery > button, .pf-top) {
+    translate: var(--pull-x, 0px) var(--pull-y, 0px);
+    transition: translate 320ms cubic-bezier(.18,1.5,.32,1), box-shadow 200ms ease;
+  }
+  .pf[data-pointer] :is(.pf-button, .pf-gallery > button, .pf-top):hover {
+    transition: translate 120ms ease-out, box-shadow 200ms ease;
+  }
+  .pf[data-pointer] .pf-button:hover {
+    box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--pf-accent) 65%, transparent);
+  }
+  .pf[data-pointer] :is(.pf-links, .pf-project-links) a {
+    text-decoration-thickness: 1px;
+    transition: text-underline-offset 180ms ease;
+  }
+  .pf[data-pointer] :is(.pf-links, .pf-project-links) a:hover {
+    text-decoration: underline 2px;
+    text-underline-offset: .42em;
+  }
+  .pf[data-pointer] article.pf-card h3 {
+    transition: translate 300ms cubic-bezier(.16,.84,.2,1);
+  }
+  .pf[data-pointer] article.pf-card:hover h3 { translate: .18em 0; }
+}
+
+/* A two-layer wipe on route entry, without delaying navigation or trapping clicks. */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .pf-curtain {
+    display: block;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 80;
+    --wipe-time: 520ms;
+    animation: pf-retire calc(var(--wipe-time) + 100ms) step-end forwards;
+  }
+  .pf[data-motion="lively"] .pf-curtain { --wipe-time: 720ms; }
+  .pf-curtain::before, .pf-curtain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--pf-accent);
+    animation: pf-wipe var(--wipe-time) cubic-bezier(.76,0,.16,1) 75ms both;
+  }
+  .pf-curtain::after { background: var(--pf-bg); animation-delay: 0ms; }
+  @keyframes pf-wipe {
+    from { clip-path: polygon(0 0,100% 0,100% 100%,0 100%); }
+    to { clip-path: polygon(0 0,100% 0,100% 0,0 -14%); }
+  }
+  @keyframes pf-retire { to { visibility: hidden; } }
+  .pf[data-transitions] .pf-gallery dialog[open] {
+    animation: pf-open 380ms cubic-bezier(.16,.84,.2,1);
+  }
+  .pf[data-transitions] .pf-gallery dialog[open]::backdrop {
+    animation: pf-shade 250ms ease-out;
+  }
+  .pf[data-transitions] .pf-gallery dialog[open] img {
+    animation: pf-open 320ms cubic-bezier(.16,.84,.2,1);
+  }
+  @keyframes pf-open { from { opacity: 0; translate: 0 14px; scale: .975; } }
+  @keyframes pf-shade { from { opacity: 0; } }
+}

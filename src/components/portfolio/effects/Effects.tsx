@@ -48,6 +48,20 @@ export function Effects({
   const works = JSON.stringify(projects.filter((p) => p.visible).map((p) => ({ title: p.title, image: p.imageUrl || undefined })));
 
   useEffect(() => {
+    const root = anchor.current?.parentElement;
+    if (!root || !theme.pointerEffects || !media?.finePointer || media.reduced || editable || level === "none") return;
+    let live = true;
+    let remove: Cleanup | undefined;
+    void import("./pointer").then(({ mountPointer }) => {
+      if (live) remove = mountPointer(root, level === "lively" ? 1 : 0.65);
+    }).catch(() => {});
+    return () => {
+      live = false;
+      remove?.();
+    };
+  }, [theme.pointerEffects, media, editable, level, template]);
+
+  useEffect(() => {
     if (!window.matchMedia) return;
     const queries = [window.matchMedia(REDUCED), window.matchMedia(FINE)] as const;
     const read = () => setMedia({ reduced: queries[0].matches, finePointer: queries[1].matches });
