@@ -120,4 +120,9 @@
 .pf-gallery dialog { margin: auto; padding: 1rem; background: #121316; color: white; width: min(94vw, 72rem); font: 1rem/1.5 system-ui, sans-serif; }
 .pf-gallery dialog::backdrop { background: rgb(0 0 0 / .85); }
 .pf-gallery dialog > div { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
-.pf .pf-gallery dialog img { display: block; width: 100%; height: 68dvh; object-fit: contain; }
+.pf .pf-gallery dialog img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+
+.pf-gallery-stage { height: min(68dvh, calc(100dvh - 10rem)); display: grid; grid-template-rows: 100%; place-items: center; touch-action: pan-y pinch-zoom; }
+.pf-gallery dialog button { min-height: 44px; min-width: 44px; }
+.pf-gallery dialog button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+html:has(.pf-gallery dialog[open]) { overflow: hidden; }

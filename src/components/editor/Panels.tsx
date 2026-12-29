@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button, EditSummary, Field, Input, Select, Switch, Textarea } from "@/components/ui";
 import { message } from "@/lib/client";
@@ -116,8 +116,20 @@ function UrlInput({ value, onCommit, label }: { value: string; onCommit: (v: str
   );
 }
 
-function ImageField({ label, value, backend, onChange }: { label: string; value: string; backend: EditorBackend; onChange: (url: string) => void }) {
+function ImageField({ label, value, backend, onChange, remaining = 1 }: {
+  label: string;
+  value: string;
+  backend: EditorBackend;
+  onChange: (urls: string[]) => void;
+  remaining?: number;
+}) {
   const [busy, setBusy] = useState(false);
+  // Uploads can finish after another edit. Only commit through the latest mounted field.
+  const latest = useRef<{ onChange: typeof onChange; remaining: number } | null>(null);
+  useLayoutEffect(() => {
+    latest.current = { onChange, remaining };
+    return () => { latest.current = null; };
+  });
   return (
     <div className="space-y-1.5 text-sm">
       <span className="block font-medium">{label}</span>
@@ -128,27 +140,42 @@ function ImageField({ label, value, backend, onChange }: { label: string; value:
           aria-label={label}
           accept="image/png,image/jpeg,image/webp"
           disabled={busy}
-          className="min-w-0 text-sm"
+          multiple={remaining > 1}
+          className="w-full min-w-0 text-sm"
           onChange={async (e) => {
-            const file = e.target.files?.[0];
+            const files = Array.from(e.target.files ?? []);
             e.target.value = "";
-            if (!file) return;
-            if (file.size > MAX_IMAGE_BYTES) return void toast.error("Images must be 2 MB or smaller.");
+            if (!files.length) return;
+            if (files.length > remaining) return void toast.error(`Choose at most ${remaining} images.`);
+            if (files.some((f) => f.size > MAX_IMAGE_BYTES)) return void toast.error("Images must be 2 MB or smaller.");
             setBusy(true);
+            const urls: string[] = [];
             try {
-              onChange(await backend.uploadImage(file));
-              toast.success("Image uploaded");
+              for (const file of files) {
+                urls.push(await backend.uploadImage(file));
+                if (!latest.current) break;
+              }
             } catch (error) {
               toast.error(message(error));
             } finally {
+              const current = latest.current;
+              if (urls.length) {
+                if (!current || urls.length > current.remaining) {
+                  toast.error("The image field changed during upload. Check the gallery and try again.");
+                } else {
+                  current.onChange(urls);
+                  if (urls.length === files.length) toast.success(urls.length === 1 ? "Image uploaded" : `${urls.length} images uploaded`);
+                  else toast.info(`Added ${urls.length} of ${files.length} images. Retry the remaining files.`);
+                }
+              }
               setBusy(false);
             }
           }}
         />
       </div>
-      {busy && <p className="text-muted">Uploading…</p>}
+      {busy && <p role="status" className="text-muted">Uploading…</p>}
       {value && (
-        <button type="button" className="text-muted underline" onClick={() => onChange("")}>
+        <button type="button" className="text-muted underline" onClick={() => onChange([])}>
           Remove image
         </button>
       )}
@@ -240,7 +267,7 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
         {area("About me", p.about, (about) => setProfile({ about }, "about"))}
         {text("Location", p.location, (location) => setProfile({ location }, "location"))}
         {text("Hero button label", p.ctaLabel, (ctaLabel) => setProfile({ ctaLabel }, "button"), 60)}
-        <ImageField label="Profile image" value={p.avatarUrl} backend={backend} onChange={(avatarUrl) => setProfile({ avatarUrl }, "profile image")} />
+        <ImageField label="Profile image" value={p.avatarUrl} backend={backend} onChange={([avatarUrl = ""]) => setProfile({ avatarUrl }, "profile image")} />
       </Group>
       <Group title="Contact and social links" count={p.links.length}>
         {text("Email", p.email, (email) => setProfile({ email }, "email"))}
@@ -280,7 +307,7 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
           {joined("Technologies", item.tech, ",", (tech) => set({ tech: tech.slice(0, 20).map((t) => t.slice(0, 60)) }, "tech"))}
           <UrlInput label="Live link" value={item.url} onCommit={(url) => set({ url }, "url")} />
           {!item.isPrivate && <UrlInput label="Code link" value={item.repoUrl} onCommit={(repoUrl) => set({ repoUrl }, "repo")} />}
-          <ImageField label="Project thumbnail" value={item.imageUrl} backend={backend} onChange={(url) => {
+          <ImageField label="Project thumbnail" value={item.imageUrl} backend={backend} onChange={([url]) => {
             const gallery = [...(item.gallery ?? [])];
             set({ imageUrl: url || gallery.shift() || "", gallery }, "image");
           }} />
@@ -298,11 +325,15 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
             </div>
           ))}
           {item.imageUrl && (item.gallery?.length ?? 0) < 5 && (
-            <ImageField label="Add gallery image" value="" backend={backend} onChange={(url) =>
-              set({ gallery: [...(item.gallery ?? []), url] }, "image")
-            } />
+            <ImageField
+              label="Add gallery image"
+              value=""
+              backend={backend}
+              remaining={5 - (item.gallery?.length ?? 0)}
+              onChange={(urls) => set({ gallery: [...(item.gallery ?? []), ...urls] }, "image")}
+            />
           )}
-          <p className="text-xs text-muted">Up to 6 images including the thumbnail. PNG, JPEG or WebP, 2 MB each.</p>
+          <p className="text-xs text-muted">{(item.imageUrl ? 1 : 0) + (item.gallery?.length ?? 0)} of 6 images. PNG, JPEG or WebP, 2 MB each.</p>
         </>
       ))}
 
