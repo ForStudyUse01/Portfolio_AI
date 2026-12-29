@@ -66,6 +66,11 @@ export function Effects({
     };
     let live = true;
     const cleanups: Cleanup[] = [];
+    if (theme.depth3d && level !== "none" && !env.still) {
+      import("./depth").then(({ mountDepth }) => {
+        if (live) cleanups.push(mountDepth(root, media.finePointer, env.strength));
+      }).catch(() => {});
+    }
     for (const use of effectsFor(template, { motion: level, editable, ...media })) {
       LOADERS[use.effect]()
         .then(({ mount }) => {
@@ -78,7 +83,7 @@ export function Effects({
       live = false;
       cleanups.forEach((cleanup) => cleanup());
     };
-  }, [template, level, editable, media, works, colours]);
+  }, [template, level, editable, media, works, colours, theme.depth3d]);
 
   return <span ref={anchor} hidden data-pf-effects />;
 }

@@ -88,6 +88,12 @@ export function ThemeControls({ doc, commit }: { doc: PortfolioDoc; commit: Comm
         </Select>
       </Field>
       <Switch
+        label="3D depth effects"
+        checked={theme.depth3d ?? false}
+        onChange={(depth3d) => set({ depth3d }, "Toggled 3D depth")}
+      />
+      <p className="text-xs text-muted">Tilt project covers and portraits in the live preview. Night Signal also gains a sculpted waveform. Set motion to Subtle or Lively for movement.</p>
+      <Switch
         label="Live 3D (Interactive 3D template)"
         checked={theme.scene3d}
         onChange={(scene3d) => set({ scene3d }, "Toggled 3D scene")}

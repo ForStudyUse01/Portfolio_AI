@@ -102,3 +102,14 @@
   .pf [data-fx-book] { display: block !important; }
   .pf [data-fx-book] > :not(.fx-layer) { visibility: visible; clip-path: none !important; }
 }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pf [data-depth-media] {
+    transition: transform 340ms ease-out, box-shadow 340ms ease-out, scale 400ms, border-radius 300ms;
+  }
+  .pf [data-depth-media]:hover {
+    transform: perspective(1100px) rotateX(var(--depth-x, 0deg)) rotateY(var(--depth-y, 0deg));
+    box-shadow: var(--depth-shadow, 0 12px) 30px -12px rgb(0 0 0 / .36);
+    transition-duration: 140ms;
+  }
+}
