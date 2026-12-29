@@ -47,6 +47,16 @@ const VideoUrl = z.string().max(500).refine(isVideoUrl, "Use a direct HTTPS vide
 const VideoTrim = z.object({ start: z.number().min(0).max(86400), end: z.number().positive().max(86400) })
   .refine(trim => trim.end - trim.start >= .1, "Keep at least 0.1 seconds.").optional();
 
+export const CaptionFile = z.string().max(16000).refine(value => {
+  const text = value.replace(/^\uFEFF/, "");
+  return /^WEBVTT(?:[^\S\r\n][^\r\n]*)?\r?\n/.test(text) &&
+    /(?:^|\n)(?:\d{2,}:)?\d{2}:\d{2}\.\d{3}[ \t]+-->[ \t]+(?:\d{2,}:)?\d{2}:\d{2}\.\d{3}/.test(text);
+}, "Choose a WebVTT file containing at least one timed cue.");
+export const VideoChapters = z.array(z.object({
+  time: z.number().min(0).max(86400),
+  title: z.string().trim().min(1).max(80),
+})).max(20);
+
 const short = z.string().max(200);
 const medium = z.string().max(600);
 const long = z.string().max(4000);
@@ -136,8 +146,10 @@ export const Project = z.object({
   previewTitle: short.optional(),
   previewPoster: ImageUrl.optional(),
   previewTrim: VideoTrim,
+  previewCaptions: CaptionFile.optional(),
+  previewChapters: VideoChapters.optional(),
   videoGallery: z.array(z.object({
-    url: VideoUrl.refine(Boolean), poster: ImageUrl, title: short, trim: VideoTrim,
+    url: VideoUrl.refine(Boolean), poster: ImageUrl, title: short, trim: VideoTrim, captions: CaptionFile.optional(), chapters: VideoChapters.optional(),
   })).max(5).optional(),
   caseStudy: z.object({ challenge: long, approach: long, outcome: long }).optional(),
   gallery: z.array(ImageUrl.refine(Boolean)).max(5).optional(),

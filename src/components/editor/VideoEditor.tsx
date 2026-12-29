@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { VideoAnnotations } from "./VideoAnnotations";
 import { VideoTrimEditor } from "./VideoTrimEditor";
 import type { Clip } from "@/lib/portfolio/clips";
 import { message } from "@/lib/client";
@@ -100,6 +101,8 @@ export function VideoEditor({ backend, clips, onChange, background = false }: {
             preload="metadata" playsInline muted controls />
           <VideoTrimEditor key={clip.trim?.start + ":" + clip.trim?.end} clip={clip}
             onChange={trim => onChange(clips.map((entry, index) => index === i ? { ...entry, trim } : entry))} />
+          {!background && <VideoAnnotations clip={clip}
+            onChange={patch => onChange(clips.map((entry, index) => index === i ? { ...entry, ...patch } : entry))} />}
           {!background && <input className="w-full border-b border-line py-1" aria-label={`Clip ${i + 1} title`} placeholder="Clip title" value={clip.title} maxLength={200}
             onChange={e => onChange(clips.map((c, n) => n === i ? { ...c, title: e.target.value } : c))} />}
           <label className="block">Video thumbnail

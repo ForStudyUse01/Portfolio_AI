@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { videoType } from "@/lib/video";
-import { clipFields, playbackRange, projectClips } from "@/lib/portfolio/clips";
+import { clipFields, playbackRange, projectClips, visibleChapters } from "@/lib/portfolio/clips";
 import { samplePortfolio } from "@/lib/portfolio/sample";
 import { Project } from "@/lib/portfolio/schema";
 import { buildPublicSnapshot } from "@/lib/portfolio/publish";
@@ -44,4 +44,17 @@ it("preserves clip trims through lead changes and bounds them to loaded video", 
   expect(playbackRange(4, saved.previewTrim)).toEqual({ start: 2, end: 4 });
   expect(playbackRange(1, saved.previewTrim)).toEqual({ start: 0, end: 1 });
   expect(Project.safeParse({ ...saved, previewTrim: { start: 3, end: 2 } }).success).toBe(false);
+});
+
+it("moves captions and chapters with the lead clip and excludes markers outside the trim", () => {
+  const project = samplePortfolio().projects[0]!;
+  const clip = {
+    url: "https://example.org/demo.mp4", poster: "", title: "Demo",
+    captions: "WEBVTT\n\n00:01.000 --> 00:03.000\nDemo starts.\n",
+    chapters: [{ time: 4, title: "End" }, { time: 0, title: "Intro" }, { time: 2, title: "Demo" }],
+  };
+  const saved = Project.parse({ ...project, ...clipFields([clip]) });
+  expect(projectClips(saved)).toEqual([clip]);
+  expect(visibleChapters(saved.previewChapters, { start: 1, end: 4 })).toEqual([{ time: 2, title: "Demo" }]);
+  expect(Project.safeParse({ ...saved, previewCaptions: "<html>Invalid</html>" }).success).toBe(false);
 });

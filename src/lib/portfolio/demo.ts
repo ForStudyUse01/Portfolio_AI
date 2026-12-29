@@ -15,6 +15,8 @@ export function demoPortfolio(id: TemplateId) {
     ledger.previewVideo = asset("/ledger-demo.mp4");
     ledger.previewTitle = "Transaction volume";
     ledger.previewPoster = asset("/ledger-volume.svg");
+    ledger.previewCaptions = "WEBVTT\n\n00:00.000 --> 00:01.650\nThe monthly transaction chart begins to fill.\n\n00:01.650 --> 00:03.950\nThe chart reaches 82,160 transactions.\n";
+    ledger.previewChapters = [{ time: 0, title: "Overview" }, { time: 1.65, title: "Volume rises" }, { time: 3.2, title: "Monthly total" }];
     ledger.videoGallery = [{ title: "Audit history", url: asset("/ledger-audit.mp4"), poster: asset("/ledger-audit.svg") }];
     ledger.caseStudy = {
       challenge: "A payment timed out. The client retried it, and the ledger recorded two credits. The support team could see the balance, but they couldn’t explain which request had changed it.",

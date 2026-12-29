@@ -339,7 +339,7 @@ export function ContentPanel({ doc, commit, backend }: { doc: PortfolioDoc; comm
           <UrlInput label="Live link" value={item.url} onCommit={(url) => set({ url }, "url")} />
           {!item.isPrivate && <UrlInput label="Code link" value={item.repoUrl} onCommit={(repoUrl) => set({ repoUrl }, "repo")} />}
           <UrlInput video label="Project preview video URL" value={item.previewVideo ?? ""} onCommit={(previewVideo) =>
-            set(previewVideo ? { previewVideo, previewPoster: "", previewTrim: undefined } : clipFields(projectClips(item).slice(1)), "previewVideo")} />
+            set(previewVideo ? { previewVideo, previewPoster: "", previewTrim: undefined, previewCaptions: undefined, previewChapters: undefined } : clipFields(projectClips(item).slice(1)), "previewVideo")} />
           <VideoEditor clips={projectClips(item)} backend={backend} onChange={(clips) => set(clipFields(clips), "clips")} />
           <details className="border-y border-line py-2">
             <summary className="cursor-pointer font-semibold">Case study</summary>
