@@ -23,7 +23,7 @@ next-env.d.ts
 *.onnx
 *.pt
 *.bin
-models/
+/models/
 
 # The 3D model geometry is a site asset, not a model weight.
 !public/assets/3d/**/*.bin
